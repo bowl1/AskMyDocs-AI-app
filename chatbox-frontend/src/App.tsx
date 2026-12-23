@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   toneOptions,
   languageOptions,
@@ -10,7 +10,10 @@ import { Textarea } from "./components/ui/textarea";
 import {
   writeDraft,
   uploadPdf,
-  deletePdfs,
+  deleteDocument,
+  listDocuments,
+  SessionExpiredError,
+  type StoredDocument,
   type ConversationMessage,
   type Source,
   summarizeDocs,
@@ -30,17 +33,80 @@ const Home = () => {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMsg, setUploadMsg] = useState<string>("");
-  const [history, setHistory] = useState<ConversationMessage[]>([]);
+  const [history, setHistory] = useState<ConversationMessage[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("askmydocs-history") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [documents, setDocuments] = useState<StoredDocument[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [errorMessage, setErrorMessage] = useState("");
   const [summarizing, setSummarizing] = useState<boolean>(false);
+  const busy = loading || uploading || summarizing;
+  const reportError = (error: unknown) => {
+    if (error instanceof SessionExpiredError) {
+      setHistory([]);
+      setDocuments([]);
+      setSelectedIds([]);
+      setSources([]);
+      setResponse("");
+      localStorage.removeItem("askmydocs-history");
+    }
+    setErrorMessage(error instanceof Error ? error.message : "Request failed.");
+  };
+  const refreshDocuments = async () => {
+    const result = await listDocuments();
+    setDocuments(result.documents);
+    setSelectedIds((prev) =>
+      prev.filter((id) => result.documents.some((doc) => doc.id === id)),
+    );
+  };
+  useEffect(() => {
+    refreshDocuments().catch(reportError);
+  }, []);
+  useEffect(() => {
+    localStorage.setItem(
+      "askmydocs-history",
+      JSON.stringify(history.slice(-50)),
+    );
+  }, [history]);
+  const resetConversation = () => {
+    setHistory([]);
+    setResponse("");
+    setSources([]);
+    setErrorMessage("");
+  };
+  const removeDocument = async (id: string) => {
+    setUploading(true);
+    setErrorMessage("");
+    try {
+      await deleteDocument(id);
+      await refreshDocuments();
+      resetConversation();
+    } catch (error) {
+      reportError(error);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!intent.trim()) return;
     setLoading(true);
+    setErrorMessage("");
     setResponse("");
     setSources([]);
 
     try {
-      const result = await writeDraft({ intent, style, language, history });
+      const result = await writeDraft({
+        intent,
+        style,
+        language,
+        history,
+        document_ids: selectedIds,
+      });
       setResponse(result.reply);
       setSources(result.sources || []);
       setHistory((prev) => [
@@ -50,7 +116,7 @@ const Home = () => {
       ]);
     } catch (error: any) {
       console.error("Error in handleSubmit:", error);
-      alert(`Generation failed: ${error.message}`);
+      reportError(error);
       setResponse("");
     } finally {
       setLoading(false);
@@ -59,11 +125,18 @@ const Home = () => {
 
   const handleSummarize = async () => {
     setSummarizing(true);
+    setErrorMessage("");
     setResponse("");
     setSources([]);
     try {
-      const result = await summarizeDocs({ style, language });
-      setResponse(result.reply);
+      const result = await summarizeDocs({
+        style,
+        language,
+        document_ids: selectedIds,
+      });
+      setResponse(
+        `${result.reply}\n\nCoverage: all ${result.covered_chunks} selected text chunks.`,
+      );
       setHistory((prev) => [
         ...prev,
         { role: "user", content: "Summarize PDFs" },
@@ -71,7 +144,7 @@ const Home = () => {
       ]);
     } catch (error: any) {
       console.error("Summarize failed:", error);
-      alert(`Summarize failed: ${error.message}`);
+      reportError(error);
       setResponse("");
     } finally {
       setSummarizing(false);
@@ -93,24 +166,21 @@ const Home = () => {
     setUploadMsg("");
     try {
       const res = await uploadPdf(pdfFile);
-      setUploadMsg(`Upload success. ${res.file}: ${res.chunks} chunks`);
+      setUploadMsg(
+        `${res.duplicate ? "Already indexed" : "Upload complete"}: ${res.name}`,
+      );
+      await refreshDocuments();
+      resetConversation();
     } catch (error: any) {
       console.error("Upload failed:", error);
       setUploadMsg(`Upload failed: ${error.message}`);
+      reportError(error);
     } finally {
       setUploading(false);
     }
   };
 
-  const removeFile = () => {
-    const target = pdfFile;
-    setPdfFile(null);
-    if (target) {
-      deletePdfs([target.name]).catch((err) => {
-        setUploadMsg(`Delete failed: ${err.message}`);
-      });
-    }
-  };
+  const removeFile = () => setPdfFile(null);
 
   return (
     <div className="min-h-screen px-4 py-8 lg:px-10">
@@ -137,11 +207,60 @@ const Home = () => {
               pdfFile={pdfFile}
               onFileChange={setPdfFile}
               onUpload={handleUpload}
-              uploading={uploading}
+              uploading={busy}
               uploadMsg={uploadMsg}
               onRemove={removeFile}
             />
 
+            <div className="space-y-2 text-sm">
+              <p>
+                Question and summary scope:{" "}
+                {selectedIds.length
+                  ? "selected documents"
+                  : "all documents in this session"}
+              </p>
+              <p className="text-slate-500">
+                Private anonymous session · expires after 24 hours · 5 PDFs · 10
+                MB / 100 pages per PDF · 30 operations. Summaries cover up to 80
+                text chunks.
+              </p>
+              {documents.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="flex items-center justify-between gap-2 rounded border p-2"
+                >
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(doc.id)}
+                      disabled={busy}
+                      onChange={(event) => {
+                        setSelectedIds((prev) =>
+                          event.target.checked
+                            ? [...prev, doc.id]
+                            : prev.filter((id) => id !== doc.id),
+                        );
+                        resetConversation();
+                      }}
+                    />
+                    {doc.name} ({doc.chunks} chunks)
+                  </label>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => removeDocument(doc.id)}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              ))}
+              {errorMessage && (
+                <p role="alert" className="text-red-700">
+                  {errorMessage}
+                </p>
+              )}
+            </div>
             <Textarea
               rows={5}
               placeholder="Ask a question about your PDF"
@@ -178,7 +297,7 @@ const Home = () => {
             <div className="flex flex-col gap-3 lg:flex-row">
               <Button
                 onClick={handleSubmit}
-                disabled={loading || summarizing}
+                disabled={busy || !documents.length || !intent.trim()}
                 variant="secondary"
                 className="w-full"
                 size="lg"
@@ -187,7 +306,7 @@ const Home = () => {
               </Button>
               <Button
                 onClick={handleSummarize}
-                disabled={summarizing || loading}
+                disabled={busy || !documents.length}
                 variant="outline"
                 className="w-full"
                 size="lg"
@@ -207,7 +326,11 @@ const Home = () => {
           </CardContent>
         </Card>
 
-        <HistoryCard history={history} onReset={() => setHistory([])} />
+        <HistoryCard
+          history={history}
+          onReset={resetConversation}
+          disabled={busy}
+        />
       </div>
     </div>
   );

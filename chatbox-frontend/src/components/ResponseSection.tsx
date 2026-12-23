@@ -41,12 +41,20 @@ const ResponseSection = ({
                 className="break-words"
               >
                 <span>
-                  Source: page {src.page}
+                  [{src.id}] Source: page {src.page}
                   {src.paragraph ? `, paragraph ${src.paragraph}` : ""}
                 </span>
                 {src.source ? (
                   <div className="text-slate-500">({src.source})</div>
                 ) : null}
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-blue-700">
+                    View cited passage
+                  </summary>
+                  <blockquote className="mt-2 whitespace-pre-wrap border-l-2 border-blue-200 pl-3">
+                    {src.text}
+                  </blockquote>
+                </details>
               </li>
             ))}
           </ul>

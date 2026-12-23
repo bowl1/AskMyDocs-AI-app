@@ -99,7 +99,12 @@ const UploadCard = ({
         className="hidden"
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Button onClick={triggerFileSelect} variant="secondary" size="sm">
+        <Button
+          onClick={triggerFileSelect}
+          disabled={uploading}
+          variant="secondary"
+          size="sm"
+        >
           Choose file
         </Button>
         <Button onClick={onUpload} disabled={uploading || !pdfFile} size="sm">

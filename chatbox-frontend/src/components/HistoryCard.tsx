@@ -6,9 +6,10 @@ import { type ConversationMessage } from "../api";
 type HistoryCardProps = {
   history: ConversationMessage[];
   onReset: () => void;
+  disabled?: boolean;
 };
 
-const HistoryCard = ({ history, onReset }: HistoryCardProps) => {
+const HistoryCard = ({ history, onReset, disabled }: HistoryCardProps) => {
   return (
     <Card className="w-full border-pink-100/70 bg-white/90 shadow-xl shadow-pink-100/40 backdrop-blur lg:w-1/3">
       <CardHeader className="pb-2">
@@ -46,11 +47,12 @@ const HistoryCard = ({ history, onReset }: HistoryCardProps) => {
           <div className="flex justify-end">
             <Button
               onClick={onReset}
+              disabled={disabled}
               variant="outline"
               className="mt-3 w-auto rounded-full border-pink-200 bg-white/80 text-pink-700 shadow-sm hover:bg-pink-50"
               size="sm"
             >
-              🔄 Reset Conversation
+              New conversation / Clear history
             </Button>
           </div>
         </div>
