@@ -33,6 +33,7 @@ const Home = () => {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMsg, setUploadMsg] = useState<string>("");
+  // 历史仅在当前浏览器恢复；匿名令牌由 API 模块独立保存。
   const [history, setHistory] = useState<ConversationMessage[]>(() => {
     try {
       return JSON.parse(localStorage.getItem("askmydocs-history") || "[]");
@@ -41,11 +42,14 @@ const Home = () => {
     }
   });
   const [documents, setDocuments] = useState<StoredDocument[]>([]);
+  // 空选择表示当前会话全部文档，非空时限制问答和摘要范围。
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [summarizing, setSummarizing] = useState<boolean>(false);
+  // 操作期间禁用范围切换和删除，减少请求与界面文档状态不一致。
   const busy = loading || uploading || summarizing;
   const reportError = (error: unknown) => {
+    // 过期后同时清除旧历史和证据，避免它们出现在新会话的界面里。
     if (error instanceof SessionExpiredError) {
       setHistory([]);
       setDocuments([]);
@@ -59,6 +63,7 @@ const Home = () => {
   const refreshDocuments = async () => {
     const result = await listDocuments();
     setDocuments(result.documents);
+    // 刷新文档列表时剔除已经不存在的选择项。
     setSelectedIds((prev) =>
       prev.filter((id) => result.documents.some((doc) => doc.id === id)),
     );
@@ -69,9 +74,11 @@ const Home = () => {
   useEffect(() => {
     localStorage.setItem(
       "askmydocs-history",
+      // 本地显示最多保留 50 条；发给后端时还会缩减为最近 12 条。
       JSON.stringify(history.slice(-50)),
     );
   }, [history]);
+  // 开启新对话只清空消息和答案，不删除该匿名会话上传的文档。
   const resetConversation = () => {
     setHistory([]);
     setResponse("");
@@ -180,6 +187,7 @@ const Home = () => {
     }
   };
 
+  // 移除待上传文件与删除已入库文档是两个独立操作。
   const removeFile = () => setPdfFile(null);
 
   return (

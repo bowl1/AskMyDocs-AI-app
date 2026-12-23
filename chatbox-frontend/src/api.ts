@@ -11,8 +11,10 @@ export type Source = {
   text: string;
 };
 export type StoredDocument = { id: string; name: string; chunks: number };
+// Vite 在构建时替换环境变量，部署后修改容器环境不会改变已生成的前端代码。
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const SESSION_KEY = "askmydocs-session";
+// 并发首次请求复用同一个创建操作，避免产生多个令牌和互相覆盖的会话。
 let sessionPromise: Promise<string> | undefined;
 
 export class SessionExpiredError extends Error {}
@@ -42,6 +44,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { ...init?.headers, "X-Session-Token": token },
   });
+  // 不自动用新令牌重放请求，以免把旧会话操作悄悄应用到新的空文档库。
   if (res.status === 401) {
     localStorage.removeItem(SESSION_KEY);
     throw new SessionExpiredError(
@@ -75,6 +78,7 @@ export function writeDraft(params: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       ...params,
+      // 与后端约束保持一致，控制历史消息数量及单条内容大小。
       history: params.history
         .slice(-12)
         .map((m) => ({ ...m, content: m.content.slice(0, 8000) })),
@@ -82,6 +86,7 @@ export function writeDraft(params: {
   });
 }
 export function uploadPdf(file: File) {
+  // 客户端预检提供即时反馈；服务端仍独立校验大小和 PDF 格式。
   if (file.size > 10 * 1024 * 1024)
     return Promise.reject(new Error("Maximum PDF size is 10 MB."));
   const body = new FormData();

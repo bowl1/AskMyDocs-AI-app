@@ -15,6 +15,7 @@ MAX_PAGES = 100
 MAX_CHUNKS = 400
 
 
+# 延迟加载 embedding 和本地 Chroma，避免导入模块就下载模型。
 @lru_cache(maxsize=1)
 def get_store():
     from langchain_community.vectorstores import Chroma
@@ -25,6 +26,7 @@ def get_store():
 
 
 def scope(session_id, document_ids=None):
+    # 所有查询和删除必须包含会话条件；未指定文档时使用该会话的全部文档。
     conditions = [{"session_id": session_id}]
     if document_ids:
         conditions.append({"document_id": {"$in": document_ids}})
@@ -32,6 +34,7 @@ def scope(session_id, document_ids=None):
 
 
 def session_docs(session_id, document_ids=None):
+    # 文本、元数据与持久化 ID 一一对应，供列表和全文摘要共用。
     raw = get_store().get(where=scope(session_id, document_ids), include=["documents", "metadatas"])
     return [Document(page_content=text, metadata={**meta, "chunk_id": chunk_id})
             for chunk_id, text, meta in zip(raw["ids"], raw["documents"], raw["metadatas"])]
@@ -47,6 +50,7 @@ def list_documents(session_id):
 
 
 def add_pdf_to_vectorstore(file_bytes, filename, session_id):
+    # 内容相同即视为同一文档；去重范围仍限定在当前会话内。
     document_id = hashlib.sha256(file_bytes).hexdigest()
     existing = [d for d in list_documents(session_id) if d["id"] == document_id]
     if existing:
@@ -66,6 +70,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
             for chunk in splitter.split_text(content):
                 index = len(texts)
                 texts.append(chunk)
+                # 会话前缀避免不同会话上传相同内容时覆盖彼此的向量记录。
                 ids.append(f"{session_id}:{document_id}:{index}")
                 metadata.append({"session_id": session_id, "document_id": document_id,
                                  "source": filename, "page": page_number,
@@ -78,6 +83,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
     try:
         store.add_texts(texts=texts, metadatas=metadata, ids=ids)
     except Exception:
+        # 入库可能部分成功；按会话和文档清理，避免重试时留下不完整索引。
         store.delete(where=scope(session_id, [document_id]))
         raise
     return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False}

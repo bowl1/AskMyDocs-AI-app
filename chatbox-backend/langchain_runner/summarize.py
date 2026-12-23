@@ -7,10 +7,11 @@ BATCH_SIZE = 8
 def summarize_docs(docs, language, style):
     if not docs:
         return "I cannot find any documents to summarize."
+    # 按文档和入库顺序处理，确保每个文本块都进入 map 阶段，不做首尾抽样。
     docs = sorted(docs, key=lambda doc: (doc.metadata["document_id"], doc.metadata["chunk_order"]))
     summaries = [get_chain("summary_map").invoke({"chunk": doc.page_content, "language": language, "style": style}).strip()
                  for doc in docs]
-    # Every chunk is covered; bounded batches prevent an unbounded reduce prompt.
+    # 每批最多合并 8 份摘要，逐层缩减至一份，避免一次拼入全部中间结果。
     while True:
         summaries = [get_chain("summary_reduce").invoke({"summaries": "\n".join(summaries[i:i + BATCH_SIZE]),
                                                          "language": language, "style": style}).strip()
@@ -21,6 +22,7 @@ def summarize_docs(docs, language, style):
 
 def summarize_all_docs(language, style, session_id, document_ids=None):
     docs = session_docs(session_id, document_ids)
+    # 超出公开演示预算时明确拒绝；不能静默截断后仍声称覆盖全文。
     if len(docs) > 80:
         raise ValueError("Summary demo limit is 80 chunks. Select a smaller document or fewer documents.")
     return summarize_docs(docs, language, style), len(docs)

@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173").split(","),
                    allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "X-Session-Token"])
+# 单进程内串行化 SQLite 操作和入库/删除；不能替代多进程或分布式锁。
 lock = RLock()
 MAX_BYTES = 10 * 1024 * 1024
 TTL = 24 * 3600
@@ -30,12 +31,14 @@ TTL = 24 * 3600
 @contextmanager
 def database():
     Path(PERSIST_DIRECTORY).mkdir(parents=True, exist_ok=True)
+    # 连接上下文正常退出时提交，抛异常时回滚；数据库与向量库共享持久化目录。
     with lock, sqlite3.connect(str(Path(PERSIST_DIRECTORY) / "sessions.sqlite3")) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires REAL, requests INTEGER DEFAULT 0)")
         conn.execute("CREATE TABLE IF NOT EXISTS creation_limits (address TEXT PRIMARY KEY, window REAL, count INTEGER)")
         yield conn
 
 
+# 会话令牌是匿名访问凭证；不接受仅由客户端自行声明的会话 ID。
 def current_session(x_session_token: str = Header(default="")):
     with database() as conn:
         row = conn.execute("SELECT expires FROM sessions WHERE token=?", (x_session_token,)).fetchone()
@@ -46,12 +49,14 @@ def current_session(x_session_token: str = Header(default="")):
 
 def charge(session_id):
     with database() as conn:
+        # 用条件 UPDATE 原子扣减额度，避免先读后写导致并发请求绕过配额。
         updated = conn.execute("UPDATE sessions SET requests=requests+1 WHERE token=? AND requests<30", (session_id,))
         if not updated.rowcount:
             raise HTTPException(429, "Daily session quota reached (30 operations).")
 
 
 def validate_selection(session_id, document_ids):
+    # 校验归属再执行业务操作，防止客户端传入其他会话的文档 ID。
     available = {doc["id"] for doc in list_documents(session_id)}
     if document_ids and not set(document_ids) <= available:
         raise HTTPException(404, "One or more selected documents are unavailable.")
@@ -83,13 +88,14 @@ def create_session(request: Request):
     now = time.time()
     address = request.client.host if request.client else "unknown"
     with database() as conn:
-        # Do not trust caller-supplied forwarding headers for demo quotas.
+        # 演示配额使用连接来源，不信任客户端可伪造的转发头；代理后可能共享额度。
         row = conn.execute("SELECT window,count FROM creation_limits WHERE address=?", (address,)).fetchone()
         if row and row[0] > now - 3600 and row[1] >= 10:
             raise HTTPException(429, "Too many new sessions. Try again later.")
         window, count = (row[0], row[1] + 1) if row and row[0] > now - 3600 else (now, 1)
         conn.execute("INSERT OR REPLACE INTO creation_limits VALUES (?,?,?)", (address, window, count))
         conn.execute("DELETE FROM creation_limits WHERE window < ?", (now - 3600,))
+        # 过期访问由依赖立即拒绝；实际数据清理在创建新会话时触发，并非后台定时任务。
         expired = conn.execute("SELECT token FROM sessions WHERE expires<=?", (now,)).fetchall()
         for (old_token,) in expired:
             delete_session(old_token)
@@ -109,6 +115,7 @@ async def upload_pdf(file: UploadFile = File(...), session_id: str = Depends(cur
     try:
         if not (file.filename or "").lower().endswith(".pdf"):
             raise HTTPException(400, "Choose a PDF file.")
+        # 只多读一个字节即可检测超限，避免先把任意大小的文件全部载入内存。
         data = await file.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "Maximum PDF size is 10 MB.")
@@ -118,6 +125,7 @@ async def upload_pdf(file: UploadFile = File(...), session_id: str = Depends(cur
         def ingest():
             with lock:
                 return add_pdf_to_vectorstore(data, Path(file.filename).name, session_id)
+        # PDF 解析和 embedding 是同步工作，放在线程池中避免阻塞事件循环。
         result = await run_in_threadpool(ingest)
         return {"status": "ok", **result}
     except ValueError as exc:
@@ -139,6 +147,7 @@ def remove_document(document_id: str, session_id: str = Depends(current_session)
     return {"status": "ok"}
 
 
+# 同步路由由 FastAPI 放入线程池，模型调用不会直接阻塞异步事件循环。
 @app.post("/write")
 def generate_text(body: RequestBody, session_id: str = Depends(current_session)):
     if not body.intent.strip():

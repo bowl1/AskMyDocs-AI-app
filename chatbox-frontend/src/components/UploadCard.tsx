@@ -23,6 +23,7 @@ const UploadCard = ({
 
   const triggerFileSelect = () => fileInputRef.current?.click();
 
+  // 这里只做选择器级格式预检，真实文件签名与容量由 API 和后端继续校验。
   const handleFile = (file: File | null) => {
     if (!file) return;
     if (
@@ -79,6 +80,7 @@ const UploadCard = ({
             </span>
             <button
               type="button"
+              // 取消本地文件选择，不触发已入库文档删除。
               onClick={onRemove}
               className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[12px] font-bold text-slate-600 shadow hover:bg-slate-100"
               aria-label="Remove PDF"

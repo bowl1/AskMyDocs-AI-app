@@ -31,6 +31,7 @@ const ResponseSection = ({
       >
         {response}
       </div>
+      {/* 只展示后端验证过的引用，原文片段便于用户核对答案。 */}
       {sources.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
           <div className="font-semibold text-slate-800">Sources</div>

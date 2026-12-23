@@ -44,6 +44,7 @@ const HistoryCard = ({ history, onReset, disabled }: HistoryCardProps) => {
               Start chatting to see your conversation history here.
             </p>
           )}
+          {/* 清空的是对话历史，上传的文档仍留在当前会话。 */}
           <div className="flex justify-end">
             <Button
               onClick={onReset}
