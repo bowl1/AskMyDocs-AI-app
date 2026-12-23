@@ -20,8 +20,8 @@ services:
     build:
       context: ./chatbox-frontend
       dockerfile: Dockerfile
-    environment:
-      - VITE_API_URL=http://backend:8000
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     ports:
       - "4173:4173"
     depends_on:

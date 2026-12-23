@@ -11,7 +11,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: SSH into EC2 and build & run container
         uses: appleboy/ssh-action@v0.1.6
@@ -22,9 +22,6 @@ jobs:
           script: |
             set -e  # 遇到错误立即退出
 
-            echo "Cleaning up old instance..."
-            docker stop chatbox-backend || true
-            docker rm chatbox-backend || true  
             rm -rf HeyWrite
 
             echo "Cloning repository..."
@@ -38,6 +35,9 @@ jobs:
             docker build --network=host -t chatbox-backend .
 
             echo "Running Docker container..."
-            docker run -d --name chatbox-backend --env-file .env -p 8000:8000 chatbox-backend
+            docker stop chatbox-backend || true
+            docker rm chatbox-backend || true
+            docker volume create chatbox-data
+            docker run -d --restart unless-stopped --name chatbox-backend --env-file .env -e DATA_DIR=/app/chroma_db -e CORS_ORIGINS=https://askmydocument.vercel.app -v chatbox-data:/app/chroma_db -p 8000:8000 chatbox-backend
 
             echo "Deployment completed!"
