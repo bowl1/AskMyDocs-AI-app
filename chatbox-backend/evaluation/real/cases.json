@@ -1,0 +1,1005 @@
+{
+  "version": 2,
+  "review_status": "Author-created reference annotations for the original thesis and a fixed 9-page GDPR excerpt. Not independently reviewed; page matches are diagnostic, not legal or scientific validation.",
+  "split": "real_document_development_only",
+  "cases": [
+    {
+      "id": "t01",
+      "category": "direct",
+      "question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "section": "3.1"
+        }
+      ],
+      "reference_groups": [
+        [
+          "400"
+        ],
+        [
+          "Denmark"
+        ]
+      ]
+    },
+    {
+      "id": "t02",
+      "category": "direct",
+      "question": "According to Section 3.2, what are the input history length and direct forecasting horizon in hours?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "24"
+        ],
+        [
+          "3",
+          "three"
+        ]
+      ]
+    },
+    {
+      "id": "t03",
+      "category": "direct",
+      "question": "According to Section 4.1, how is the coefficient of variation defined for turbine behaviour?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.1"
+        }
+      ],
+      "reference_groups": [
+        [
+          "standard deviation",
+          "std"
+        ],
+        [
+          "mean"
+        ]
+      ]
+    },
+    {
+      "id": "t04",
+      "category": "direct",
+      "question": "In Section 4.2, is the cluster label an input feature or only used for model assignment?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "assignment"
+        ]
+      ]
+    },
+    {
+      "id": "t05",
+      "category": "table",
+      "question": "According to Table 1, how is wind direction encoded in prediction inputs?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "Table 1"
+        }
+      ],
+      "reference_groups": [
+        [
+          "sine",
+          "sin"
+        ],
+        [
+          "cosine",
+          "cos"
+        ]
+      ]
+    },
+    {
+      "id": "t06",
+      "category": "direct",
+      "question": "In Section 5.2, what does DRS stand for?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "5.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "Double Roulette Selection"
+        ]
+      ]
+    },
+    {
+      "id": "t07",
+      "category": "direct",
+      "question": "According to Section 5.2, how are local cluster centres weighted during global aggregation?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6,
+          "section": "5.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "sample",
+          "samples"
+        ],
+        [
+          "count",
+          "counts",
+          "number"
+        ]
+      ]
+    },
+    {
+      "id": "t08",
+      "category": "direct",
+      "question": "In Section 6.3, which aggregation algorithm trains each cluster forecasting model?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.3"
+        }
+      ],
+      "reference_groups": [
+        [
+          "FedAvg",
+          "Federated Averaging"
+        ]
+      ]
+    },
+    {
+      "id": "t09",
+      "category": "direct",
+      "question": "In Section 7.1, what random seed is used?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.1"
+        }
+      ],
+      "reference_groups": [
+        [
+          "42"
+        ]
+      ]
+    },
+    {
+      "id": "t10",
+      "category": "direct",
+      "question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "reference_groups": [
+        [
+          "0.45"
+        ],
+        [
+          "70",
+          "0.7"
+        ]
+      ]
+    },
+    {
+      "id": "t11",
+      "category": "table",
+      "question": "According to Table 5, which cluster is excluded from forecasting and how many turbines does it contain?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11,
+          "section": "Table 5"
+        }
+      ],
+      "reference_groups": [
+        [
+          "1",
+          "one"
+        ],
+        [
+          "2",
+          "two"
+        ]
+      ]
+    },
+    {
+      "id": "t12",
+      "category": "table",
+      "question": "According to Table 7, what are the test MSE and R-squared of DRS-auto on the full grouping comparison?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 7"
+        }
+      ],
+      "reference_groups": [
+        [
+          "0.0179"
+        ],
+        [
+          "0.699"
+        ]
+      ]
+    },
+    {
+      "id": "t13",
+      "category": "table",
+      "question": "According to Table 8, how many turbines are used for the centralised comparison and what is the centralised test RMSE?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "reference_groups": [
+        [
+          "51"
+        ],
+        [
+          "0.078483"
+        ]
+      ]
+    },
+    {
+      "id": "t14",
+      "category": "table",
+      "question": "According to Table 10, what is the final test-set MSE for Cluster 3?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14,
+          "section": "Table 10"
+        }
+      ],
+      "reference_groups": [
+        [
+          "0.01609"
+        ]
+      ]
+    },
+    {
+      "id": "t15",
+      "category": "multi_page",
+      "question": "What modelling architecture is described in Section 6.2, and what local training data limitation is acknowledged in Section 9.2?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "6.2 and 9.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "LSTM"
+        ],
+        [
+          "MLP"
+        ],
+        [
+          "dropout",
+          "drop-out",
+          "communication failures",
+          "data quality"
+        ]
+      ]
+    },
+    {
+      "id": "t16",
+      "category": "multi_page",
+      "question": "Combine Sections 3.2 and 9.2: what direct prediction horizon is used, and how frequently is rolling re-clustering suggested as an example?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "3.2 and 9.2"
+        }
+      ],
+      "reference_groups": [
+        [
+          "3",
+          "three"
+        ],
+        [
+          "four months",
+          "4 months"
+        ]
+      ]
+    },
+    {
+      "id": "g01",
+      "category": "direct",
+      "question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "original_pdf_page": 39,
+          "section": "Article 12(1)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "clear"
+        ],
+        [
+          "plain language"
+        ],
+        [
+          "accessible"
+        ]
+      ]
+    },
+    {
+      "id": "g02",
+      "category": "direct",
+      "question": "Under Article 12(3), what is the standard response period for a rights request and how much additional time may be allowed?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "one month",
+          "1 month"
+        ],
+        [
+          "two",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "g03",
+      "category": "direct",
+      "question": "Under Article 12(5), are rights-request responses normally free, and what type of requests can justify a reasonable fee or refusal?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(5)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "free"
+        ],
+        [
+          "unfounded",
+          "excessive"
+        ]
+      ]
+    },
+    {
+      "id": "g04",
+      "category": "direct",
+      "question": "Under Article 13(1), when must information be provided if personal data are collected directly from the data subject?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 13(1)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "time",
+          "when"
+        ],
+        [
+          "obtained",
+          "collected"
+        ]
+      ]
+    },
+    {
+      "id": "g05",
+      "category": "direct",
+      "question": "Under Article 13(2)(c), what must a person be told about withdrawing consent and earlier lawful processing?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3,
+          "original_pdf_page": 41,
+          "section": "Article 13(2)(c)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "withdraw"
+        ],
+        [
+          "not affect",
+          "without affecting",
+          "does not affect"
+        ]
+      ]
+    },
+    {
+      "id": "g06",
+      "category": "direct",
+      "question": "Under Article 14(3)(a), what is the latest ordinary time for providing information when data were not obtained from the data subject?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Article 14(3)(a)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "one month",
+          "1 month"
+        ]
+      ]
+    },
+    {
+      "id": "g07",
+      "category": "direct",
+      "question": "Under Article 15(3), may a controller charge for further copies of personal data?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 15(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "reasonable fee"
+        ],
+        [
+          "administrative"
+        ]
+      ]
+    },
+    {
+      "id": "g08",
+      "category": "direct",
+      "question": "Under Article 16, what rights apply to inaccurate and incomplete personal data?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 16"
+        }
+      ],
+      "reference_groups": [
+        [
+          "rectification",
+          "rectify",
+          "correct"
+        ],
+        [
+          "completed",
+          "complete",
+          "completion"
+        ]
+      ]
+    },
+    {
+      "id": "g09",
+      "category": "direct",
+      "question": "Under Article 17(3)(e), can processing necessary for legal claims be exempt from erasure?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 17(3)(e)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "legal claims"
+        ]
+      ]
+    },
+    {
+      "id": "g10",
+      "category": "direct",
+      "question": "Under Article 18(1)(a), what may a data subject obtain while the controller verifies contested accuracy?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 18(1)(a)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "restriction",
+          "restrict"
+        ]
+      ]
+    },
+    {
+      "id": "g11",
+      "category": "direct",
+      "question": "Under Article 20(1), what format is required for data portability?",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 20(1)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "structured"
+        ],
+        [
+          "commonly used"
+        ],
+        [
+          "machine readable"
+        ]
+      ]
+    },
+    {
+      "id": "g12",
+      "category": "direct",
+      "question": "Under Article 21(2)-(3), what happens when a data subject objects to direct marketing?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 21(2)-(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "no longer",
+          "stop",
+          "cease"
+        ]
+      ]
+    },
+    {
+      "id": "g13",
+      "category": "direct",
+      "question": "Under Article 22(3), what minimum safeguards apply to certain automated decisions based on contract or explicit consent?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Article 22(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "human intervention"
+        ],
+        [
+          "point of view"
+        ],
+        [
+          "contest"
+        ]
+      ]
+    },
+    {
+      "id": "g14",
+      "category": "direct",
+      "question": "Under Article 23(2), name the provisions about safeguards and storage periods that a legislative restriction should contain where relevant.",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9,
+          "original_pdf_page": 47,
+          "section": "Article 23(2)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "safeguards"
+        ],
+        [
+          "storage periods"
+        ]
+      ]
+    },
+    {
+      "id": "g15",
+      "category": "multi_page",
+      "question": "Compare the ordinary rights-request response period in Article 12(3) with the latest ordinary information deadline in Article 14(3)(a).",
+      "language": "English",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Articles 12(3), 14(3)(a)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Articles 12(3), 14(3)(a)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "one month",
+          "1 month"
+        ]
+      ]
+    },
+    {
+      "id": "g16",
+      "category": "multi_page",
+      "question": "What are the portability format requirements in Article 20(1), and the human safeguards for certain automated decisions in Article 22(3)?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Articles 20(1), 22(3)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Articles 20(1), 22(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "structured"
+        ],
+        [
+          "machine readable"
+        ],
+        [
+          "human intervention"
+        ],
+        [
+          "contest"
+        ]
+      ]
+    },
+    {
+      "id": "h01",
+      "category": "follow_up",
+      "question": "What is its test RMSE in Table 8?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "reference_groups": [
+        [
+          "0.078483"
+        ]
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "I mean the centralised LSTM baseline on the 51-turbine subset."
+        },
+        {
+          "role": "assistant",
+          "content": "We are discussing the centralised LSTM baseline in Table 8."
+        }
+      ],
+      "standalone_question": "What is the centralised LSTM test RMSE on the 51-turbine subset in Table 8?"
+    },
+    {
+      "id": "h02",
+      "category": "follow_up",
+      "question": "How long do they have to respond under that paragraph?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "one month",
+          "1 month"
+        ]
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "Explain the controller response deadline for a rights request in GDPR Article 12(3)."
+        },
+        {
+          "role": "assistant",
+          "content": "We are discussing the response deadline in Article 12(3)."
+        }
+      ],
+      "standalone_question": "Under GDPR Article 12(3), what is the ordinary controller response deadline for a data subject rights request?"
+    },
+    {
+      "id": "z01",
+      "category": "chinese_query",
+      "question": "论文第7.3节设置的轮廓系数分裂阈值是多少？",
+      "language": "Chinese",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "reference_groups": [
+        [
+          "0.45"
+        ]
+      ]
+    },
+    {
+      "id": "z02",
+      "category": "chinese_query",
+      "question": "这份GDPR节选第12条第3款规定，收到数据主体权利请求后，通常应在多久内回应？",
+      "language": "Chinese",
+      "document_ids": [],
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "reference_groups": [
+        [
+          "一个月",
+          "1个月",
+          "一 个月",
+          "one month"
+        ]
+      ]
+    },
+    {
+      "id": "n01",
+      "category": "unanswerable",
+      "question": "What exact learning rate was used to train the paper's LSTM forecasting models?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": false,
+      "evidence": [],
+      "reference_groups": []
+    },
+    {
+      "id": "n02",
+      "category": "unanswerable",
+      "question": "What is the exact monthly cloud hosting bill in euros for the forecasting experiment?",
+      "language": "English",
+      "document_ids": [
+        "thesis"
+      ],
+      "answerable": false,
+      "evidence": [],
+      "reference_groups": []
+    },
+    {
+      "id": "n03",
+      "category": "unanswerable",
+      "question": "What precise GDPR fine did the regulator impose on the company Atlas in 2025?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": false,
+      "evidence": [],
+      "reference_groups": []
+    },
+    {
+      "id": "n04",
+      "category": "unanswerable",
+      "question": "Which named cloud vendor does Article 12 require every controller to purchase?",
+      "language": "English",
+      "document_ids": [
+        "gdpr"
+      ],
+      "answerable": false,
+      "evidence": [],
+      "reference_groups": []
+    }
+  ]
+}

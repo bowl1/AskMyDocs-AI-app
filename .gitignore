@@ -44,3 +44,8 @@ chatbox-backend/hf_cache/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Keep the two evaluation PDFs in Git; ignore the unused full-law download.
+chatbox-backend/evaluation/real/documents/*.pdf
+!chatbox-backend/evaluation/real/documents/wind-federated-forecasting.pdf
+!chatbox-backend/evaluation/real/documents/gdpr-data-subject-rights-excerpt-en.pdf
