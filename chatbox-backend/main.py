@@ -1,97 +1,168 @@
-import requests
-import os
-from pathlib import Path
-
-from dotenv import load_dotenv
-from openai import AuthenticationError
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from langchain_runner.qa import answer_with_context
-from langchain_runner.vectorstore import add_pdf_to_vectorstore, delete_pdfs
-from langchain_runner.summarize import summarize_all_docs
 import logging
-import uvicorn
+import os
+import secrets
+import sqlite3
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from threading import RLock
+from typing import Literal
 
-logging.basicConfig(level=logging.INFO)
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from langchain_runner.qa import answer_with_context
+from langchain_runner.summarize import summarize_all_docs
+from langchain_runner.vectorstore import (PERSIST_DIRECTORY, add_pdf_to_vectorstore,
+    delete_document, delete_session, list_documents)
+
 logger = logging.getLogger(__name__)
-load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
-
 app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173").split(","),
+                   allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "X-Session-Token"])
+lock = RLock()
+MAX_BYTES = 10 * 1024 * 1024
+TTL = 24 * 3600
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
+@contextmanager
+def database():
+    Path(PERSIST_DIRECTORY).mkdir(parents=True, exist_ok=True)
+    with lock, sqlite3.connect(str(Path(PERSIST_DIRECTORY) / "sessions.sqlite3")) as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires REAL, requests INTEGER DEFAULT 0)")
+        conn.execute("CREATE TABLE IF NOT EXISTS creation_limits (address TEXT PRIMARY KEY, window REAL, count INTEGER)")
+        yield conn
+
+
+def current_session(x_session_token: str = Header(default="")):
+    with database() as conn:
+        row = conn.execute("SELECT expires FROM sessions WHERE token=?", (x_session_token,)).fetchone()
+        if not row or row[0] <= time.time():
+            raise HTTPException(401, "Session missing or expired. Start a new session.")
+    return x_session_token
+
+
+def charge(session_id):
+    with database() as conn:
+        updated = conn.execute("UPDATE sessions SET requests=requests+1 WHERE token=? AND requests<30", (session_id,))
+        if not updated.rowcount:
+            raise HTTPException(429, "Daily session quota reached (30 operations).")
+
+
+def validate_selection(session_id, document_ids):
+    available = {doc["id"] for doc in list_documents(session_id)}
+    if document_ids and not set(document_ids) <= available:
+        raise HTTPException(404, "One or more selected documents are unavailable.")
 
 
 class ChatMessage(BaseModel):
-    role: str  # "user" or "assistant"
-    content: str
-
-
-class RequestBody(BaseModel):
-    intent: str
-    style: str = "Formal"
-    language: str = "English"
-    history: list[ChatMessage] = []  # 对话历史
-
-
-class DeleteRequest(BaseModel):
-    files: list[str]
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=8000)
 
 
 class SummaryRequest(BaseModel):
-    style: str = "Formal"
-    language: str = "English"
+    style: str = Field(default="Formal", max_length=40)
+    language: str = Field(default="English", max_length=40)
+    document_ids: list[str] = Field(default_factory=list, max_length=5)
 
 
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
-DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
+class RequestBody(SummaryRequest):
+    intent: str = Field(min_length=1, max_length=2000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=12)
 
 
-@app.post("/write")
-async def generate_text(body: RequestBody):
-    logger.info(
-        f"[API] /write intent='{body.intent[:80]}' history={len(body.history)} lang={body.language} style={body.style}"
-    )
-    reply, sources = answer_with_context(body.intent, body.language, body.style)
-    logger.info(f"[API] /write reply_len={len(reply)} sources={len(sources)}")
-    return {"reply": reply, "sources": sources}
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/sessions")
+def create_session(request: Request):
+    now = time.time()
+    address = request.client.host if request.client else "unknown"
+    with database() as conn:
+        # Do not trust caller-supplied forwarding headers for demo quotas.
+        row = conn.execute("SELECT window,count FROM creation_limits WHERE address=?", (address,)).fetchone()
+        if row and row[0] > now - 3600 and row[1] >= 10:
+            raise HTTPException(429, "Too many new sessions. Try again later.")
+        window, count = (row[0], row[1] + 1) if row and row[0] > now - 3600 else (now, 1)
+        conn.execute("INSERT OR REPLACE INTO creation_limits VALUES (?,?,?)", (address, window, count))
+        conn.execute("DELETE FROM creation_limits WHERE window < ?", (now - 3600,))
+        expired = conn.execute("SELECT token FROM sessions WHERE expires<=?", (now,)).fetchall()
+        for (old_token,) in expired:
+            delete_session(old_token)
+            conn.execute("DELETE FROM sessions WHERE token=?", (old_token,))
+        token = secrets.token_urlsafe(32)
+        conn.execute("INSERT INTO sessions(token,expires) VALUES (?,?)", (token, now + TTL))
+    return {"token": token, "expires_at": now + TTL}
+
+
+@app.get("/documents")
+def documents(session_id: str = Depends(current_session)):
+    return {"documents": list_documents(session_id)}
 
 
 @app.post("/upload_pdf")
-async def upload_pdf(file: UploadFile = File(...)):
-    if not file:
-        raise HTTPException(status_code=400, detail="No file uploaded.")
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail=f"{file.filename} is not a PDF.")
-
-    file_bytes = await file.read()
+async def upload_pdf(file: UploadFile = File(...), session_id: str = Depends(current_session)):
     try:
-        chunk_count = add_pdf_to_vectorstore(file_bytes, file.filename)
-        logger.info(f"[API] /upload_pdf file={file.filename} chunks={chunk_count}")
-    except Exception as e:
-        logger.error(f"Failed to ingest PDF {file.filename}: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Ingest failed for {file.filename}: {e}")
+        if not (file.filename or "").lower().endswith(".pdf"):
+            raise HTTPException(400, "Choose a PDF file.")
+        data = await file.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "Maximum PDF size is 10 MB.")
+        if not data.startswith(b"%PDF-"):
+            raise HTTPException(400, "Invalid PDF signature.")
+        charge(session_id)
+        def ingest():
+            with lock:
+                return add_pdf_to_vectorstore(data, Path(file.filename).name, session_id)
+        result = await run_in_threadpool(ingest)
+        return {"status": "ok", **result}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("PDF ingestion failed")
+        raise HTTPException(400, "PDF could not be processed. Check that it is readable and not corrupted.")
+    finally:
+        await file.close()
 
-    return {"status": "ok", "file": file.filename, "chunks": chunk_count}
+
+@app.delete("/documents/{document_id}")
+def remove_document(document_id: str, session_id: str = Depends(current_session)):
+    with lock:
+        validate_selection(session_id, [document_id])
+        delete_document(session_id, document_id)
+    return {"status": "ok"}
 
 
-@app.post("/delete_files")
-async def delete_files(body: DeleteRequest):
-    if not body.files:
-        raise HTTPException(status_code=400, detail="No files provided.")
-    deleted = delete_pdfs(body.files)
-    logger.info(f"[API] /delete_files files={body.files} deleted={deleted}")
-    return {"status": "ok", "deleted": deleted}
+@app.post("/write")
+def generate_text(body: RequestBody, session_id: str = Depends(current_session)):
+    if not body.intent.strip():
+        raise HTTPException(400, "Please provide a question.")
+    validate_selection(session_id, body.document_ids)
+    charge(session_id)
+    try:
+        reply, sources = answer_with_context(body.intent, body.language, body.style, session_id,
+            body.document_ids, [message.model_dump() for message in body.history])
+        return {"reply": reply, "sources": sources}
+    except Exception:
+        logger.exception("Question answering failed")
+        raise HTTPException(502, "Answer generation failed. Please try again.")
 
 
 @app.post("/summarize")
-async def summarize(body: SummaryRequest):
-    logger.info(f"[API] /summarize lang={body.language} style={body.style}")
-    reply = summarize_all_docs(body.language, body.style)
-    logger.info(f"[API] /summarize reply_len={len(reply)}")
-    return {"reply": reply}
+def summarize(body: SummaryRequest, session_id: str = Depends(current_session)):
+    validate_selection(session_id, body.document_ids)
+    charge(session_id)
+    try:
+        reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids)
+        return {"reply": reply, "covered_chunks": count, "coverage": "all selected text chunks"}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except Exception:
+        logger.exception("Summarization failed")
+        raise HTTPException(502, "Summary generation failed. Please try again.")

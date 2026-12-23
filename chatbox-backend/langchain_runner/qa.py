@@ -1,56 +1,41 @@
-import logging
+import json
 import re
-from typing import List, Tuple
+from .chains import get_chain
+from .vectorstore import retrieve
 
-from langchain_core.documents import Document
-
-from .chains import qa_chain
-from .vectorstore import retriever
-
-logger = logging.getLogger(__name__)
+REFUSAL = "I cannot find the answer in the provided documents."
 
 
-def answer_with_context(question: str, language: str, style: str) -> Tuple[str, List[dict]]:
-    if not question.strip():
-        return "please provide a valid question", []
-
-    # Prefer standard retriever API when available; fallback to invoke for LCEL retrievers.
-    docs: List[Document] = (
-        retriever.invoke(question)
-        if hasattr(retriever, "invoke")
-        else retriever.get_relevant_documents(question)
-    )
+def answer_with_context(question, language, style, session_id, document_ids=None, history=None):
+    history_text = json.dumps(history or [], ensure_ascii=False)
+    search_question = question
+    if history:
+        search_question = get_chain("rewrite").invoke({"question": question, "history": history_text}).strip()[:1000] or question
+    docs = retrieve(search_question, session_id, document_ids)
     if not docs:
-        return "I cannot find the answer in the provided documents.", []
-    context = "\n\n".join(doc.page_content for doc in docs)
-    logger.info(f"[QA] retrieved {len(docs)} docs for question: {question[:80]}")
-
-    result = qa_chain.invoke({"question": question, "context": context, "language": language, "style": style}).strip()
-
-    # 🔒 Guardrail：如果没有引用 page，拒答 (allow localized markers)
-    citation_patterns = [
-        r"(?:\(|（)\s*page\s*\d+",
-        r"(?:\(|（)\s*p\.\s*\d+",
-        r"(?:\(|（)?\s*第?\s*\d+\s*页",
-        r"(?:\(|（)?\s*side\s*\d+",
-        r"(?:\(|（)?\s*seite\s*\d+",
-        r"page\s*\d+",
-        r"p\.\s*\d+",
-        r"第\s*\d+\s*页",
-        r"side\s*\d+",
-        r"seite\s*\d+",
-    ]
-    if not any(re.search(pattern, result, flags=re.IGNORECASE) for pattern in citation_patterns):
-        return "I cannot find the answer in the provided documents.", []
-
-    sources = []
-    for idx, doc in enumerate(docs, start=1):
-        para = doc.metadata.get("paragraph") or doc.metadata.get("line") or idx
-        sources.append(
-            {
-                "page": doc.metadata.get("page", "?"),
-                "source": doc.metadata.get("source", ""),
-                "paragraph": para,
-            }
-        )
-    return result, sources
+        return REFUSAL, []
+    evidence = {f"C{i}": doc for i, doc in enumerate(docs, 1)}
+    context = json.dumps([{"id": key, "file": doc.metadata["source"],
+                           "page": doc.metadata["page"], "text": doc.page_content}
+                          for key, doc in evidence.items()], ensure_ascii=False)
+    raw = get_chain("qa").invoke({"question": question, "context": context,
+                                  "history": history_text, "language": language, "style": style}).strip()
+    try:
+        if raw.startswith("```json") and raw.endswith("```"):
+            raw = raw[7:-3].strip()
+        result = json.loads(raw)
+        answer, citations = result["answer"], result["citation_ids"]
+        if not isinstance(answer, str) or not isinstance(citations, list):
+            return REFUSAL, []
+        if not citations or any(not isinstance(key, str) or key not in evidence for key in citations):
+            return REFUSAL, []
+        inline = set(re.findall(r"\[(C\d+)\]", answer))
+        if inline != set(citations) or not answer.strip():
+            return REFUSAL, []
+    except (ValueError, KeyError, TypeError):
+        return REFUSAL, []
+    sources = [{"id": key, "document_id": evidence[key].metadata["document_id"],
+                "page": evidence[key].metadata["page"], "source": evidence[key].metadata["source"],
+                "paragraph": evidence[key].metadata.get("paragraph"), "text": evidence[key].page_content}
+               for key in dict.fromkeys(citations)]
+    return answer, sources
