@@ -23,6 +23,7 @@ dependencies = [
   "sentence-transformers",
   "pypdf",
   "pytest",
+  "httpx",
 ]
 
 [tool.setuptools]
