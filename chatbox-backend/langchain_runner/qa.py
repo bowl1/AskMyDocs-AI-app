@@ -1,18 +1,39 @@
 import json
 import re
+import time
 from .chains import get_chain
 from .vectorstore import retrieve
 
 REFUSAL = "I cannot find the answer in the provided documents."
 
 
-def answer_with_context(question, language, style, session_id, document_ids=None, history=None):
+def answer_with_context(question, language, style, session_id, document_ids=None, history=None,
+                        *, retrieval_strategy=None, diagnostics=None):
+    # 诊断仅由离线评测传入；常规 API 不返回历史、检索轨迹或模型用量。
+    from .usage import UsageCounter
+    usage = UsageCounter() if diagnostics is not None else None
+
+    def invoke(name, payload):
+        chain = get_chain(name)
+        if usage is None:
+            return chain.invoke(payload)
+        try:
+            return chain.invoke(payload, config={"callbacks": [usage]})
+        finally:
+            diagnostics["usage"] = usage.snapshot()
     history_text = json.dumps(history or [], ensure_ascii=False)
     search_question = question
     # 将依赖上文的追问补成独立检索问题，生成回答时仍保留用户的原始问法。
     if history:
-        search_question = get_chain("rewrite").invoke({"question": question, "history": history_text}).strip()[:1000] or question
-    docs = retrieve(search_question, session_id, document_ids)
+        search_question = invoke("rewrite", {"question": question, "history": history_text}).strip()[:1000] or question
+    started = time.perf_counter()
+    docs = (retrieve(search_question, session_id, document_ids) if retrieval_strategy is None
+            else retrieve(search_question, session_id, document_ids, strategy=retrieval_strategy))
+    if diagnostics is not None:
+        diagnostics.update({"search_question": search_question,
+                            "retrieval_seconds": time.perf_counter() - started,
+                            "retrieved": [{"source": doc.metadata["source"], "page": doc.metadata["page"]}
+                                          for doc in docs]})
     if not docs:
         return REFUSAL, []
     # C1 等是本次检索的临时引用标签，和向量库中持久化的文本块 ID 用途不同。
@@ -21,7 +42,7 @@ def answer_with_context(question, language, style, session_id, document_ids=None
     context = json.dumps([{"id": key, "file": doc.metadata["source"],
                            "page": doc.metadata["page"], "text": doc.page_content}
                           for key, doc in evidence.items()], ensure_ascii=False)
-    raw = get_chain("qa").invoke({"question": question, "context": context,
+    raw = invoke("qa", {"question": question, "context": context,
                                   "history": history_text, "language": language, "style": style}).strip()
     try:
         # 兼容模型为 JSON 添加的代码围栏；其他无法解析的输出统一拒答。
