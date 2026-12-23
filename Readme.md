@@ -1,6 +1,6 @@
 # ✨ AskMyDocs - RAG Assistant
 
-AskMyDocs is a PDF-focused RAG assistant that only answers from your PDFs, always cites page sources, and refuses to hallucinate. Upload a PDF (current version supports one document at a time; multi-document support is planned), ask grounded questions, and summarize your document set with traceable references.
+AskMyDocs is a portfolio RAG application for PDF question answering. Upload documents into an isolated anonymous session, ask follow-up questions, and inspect cited source passages. Answers use evidence IDs validated against retrieved chunks; this checks source membership, not factual entailment, and does not guarantee hallucination-free answers.
 
 ---
 
@@ -11,9 +11,10 @@ Live demo: https://askmydocument.vercel.app/
 ## 🚀 Features
 
 - PDF upload and ingestion to Chroma (HuggingFace `intfloat/e5-small-v2` embeddings)
-- RAG QA with inline page citations; refuses answers not grounded in context
-- Whole-library summarization
-- Conversation history and tone/language controls
+- Structured RAG answers with validated evidence IDs, file/page metadata, and expandable source passages
+- Full-coverage hierarchical summaries of selected documents (up to 80 text chunks)
+- History-aware question rewriting, browser-persisted conversation history, tone/language controls
+- Session-scoped multi-document listing, selection, deletion, and content-based deduplication
 - One-click copy of responses
 
 ---
@@ -28,6 +29,46 @@ Live demo: https://askmydocument.vercel.app/
 | Embeddings      | HuggingFace `intfloat/e5-small-v2`    |
 | Vector Store    | ChromaDB                              |
 | Deployment      | Backend on AWS EC2 (Docker), Frontend on Vercel |
+
+---
+
+## Local development
+
+Create a root `.env` using `.env.example`, then set `DEEPSEEK_API_KEY`.
+
+```bash
+python3 -m venv chatbox-backend/.venv
+source chatbox-backend/.venv/bin/activate
+pip install -r chatbox-backend/requirements.txt
+npm ci --prefix chatbox-frontend
+bash run_local.sh
+```
+
+Alternatively run `docker compose up --build`. Open http://localhost:4173. The first upload downloads the embedding model; internet access and model cache space are required. Set `VITE_API_URL` before building for a remotely hosted backend. It must be an address reachable from the user's browser.
+
+Validation:
+
+```bash
+(cd chatbox-backend && python -m pytest tests -q)
+npm run build --prefix chatbox-frontend
+```
+
+### Sessions, data, and demo limits
+
+- A server-issued bearer token identifies an anonymous session. The browser stores it and conversation history in localStorage. Treat the token as private; sessions do not provide account recovery or synchronization across browsers.
+- Sessions expire 24 hours after creation. Expired vectors are cleaned up when a new session is created; expiry denies access immediately, but deletion is not scheduled in the background.
+- Limits: 5 PDFs per session, 10 MB / 100 pages / 400 chunks per PDF, 30 upload/question/summary operations per session. Failed operations may consume quota. New session creation is limited to 10 per source IP per hour. This is a demo safeguard, not distributed abuse protection; a shared reverse proxy may make clients share this limit.
+- Select document checkboxes to narrow questions and summaries; selecting none searches all documents in this session. Changing scope or deleting a document clears the conversation. Clear history starts a new conversation while retaining uploaded documents.
+- Summaries cover every selected text chunk, with hierarchical reduction. Selections above 80 chunks are rejected explicitly. Summaries are lossy and do not currently include verified citations.
+- Scanned/image-only and encrypted PDFs are unsupported. No OCR is performed. PDF tables and complex layouts may lose structure.
+- The backend stores extracted text and vectors, not original PDF files. Source passages can be expanded; opening an original PDF at its page is not implemented.
+- Retrieved passages and conversation history are sent to DeepSeek. Avoid uploading confidential material to the public demo.
+- Persistent data lives in `DATA_DIR` (default `./chroma_db`, relative to the backend working directory). Compose uses a host mount; the EC2 workflow uses the `chatbox-data` named volume. Existing legacy vectors without session metadata are excluded; re-upload old PDFs. Before replacing an existing deployment, back up any data stored only inside its old container.
+- Configure `CORS_ORIGINS` for the actual frontend URL. Existing clients of `/delete_files` must switch to `DELETE /documents/{document_id}`. All document/QA endpoints require `X-Session-Token`, obtained via `POST /sessions`.
+
+### Current verification scope
+
+Automated tests cover citation rejection, history-aware retrieval inputs, session-scoped vector filters, unauthorized access, quota/expiry handling, upload bounds, deduplication, and full summary coverage. Model calls and vector storage are mocked in this suite; live model quality and end-to-end browser behavior require separate validation. A fixed QA evaluation dataset is planned for the next stage.
 
 ---
 
@@ -56,7 +97,7 @@ Live demo: https://askmydocument.vercel.app/
 │   │   ├── api.ts            # API client
 │   │   └── App.tsx           # App shell
 │   └── Dockerfile            # Frontend container
-├── docker-compose.yml        # Local orchestration (frontend + backend + Chroma)
+├── docker-compose.yml        # Local orchestration (frontend + backend with embedded Chroma)
 ├── run_local.sh              # Helper to launch locally
 ```
 
@@ -68,9 +109,9 @@ Live demo: https://askmydocument.vercel.app/
 ### Backend (FastAPI + LangChain)
 1) PDF ingest → split + embed → Chroma vector store  
 2) Query → retriever → context assembly  
-3) LLM with page-citation guardrail  
+3) LLM with structured evidence citations and server-side ID validation
 4) Answer with sources or refusal  
-5) Library-level summarization
+5) Full-coverage hierarchical summarization within demo limits
 
 ### Frontend (React/Vite)
 1) Upload PDFs and trigger ingestion  
