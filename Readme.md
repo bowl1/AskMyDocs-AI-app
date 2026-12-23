@@ -16,6 +16,7 @@ Live demo: https://askmydocument.vercel.app/
 - History-aware question rewriting, browser-persisted conversation history, tone/language controls
 - Session-scoped multi-document listing, selection, deletion, and content-based deduplication
 - One-click copy of responses
+- Reproducible retrieval evaluation, per-case reports, and optional vector + BM25 rank fusion
 
 ---
 
@@ -68,7 +69,7 @@ npm run build --prefix chatbox-frontend
 
 ### Current verification scope
 
-Automated tests cover citation rejection, history-aware retrieval inputs, session-scoped vector filters, unauthorized access, quota/expiry handling, upload bounds, deduplication, and full summary coverage. Model calls and vector storage are mocked in this suite; live model quality and end-to-end browser behavior require separate validation. A fixed QA evaluation dataset is planned for the next stage.
+Automated tests cover citation rejection, history-aware retrieval inputs, session-scoped vector filters, unauthorized access, quota/expiry handling, upload bounds, deduplication, and full summary coverage. Model calls and vector storage are mocked in this suite; live model quality and end-to-end browser behavior require separate validation. The retained [real-document evaluation](chatbox-backend/evaluation/README.md) uses the original research paper and a 9-page GDPR excerpt with 40 reference questions. Its [live QA report](chatbox-backend/evaluation/real/reports/qa.md) and [review notes](chatbox-backend/evaluation/real/reports/review.md) distinguish lexical/citation metrics from factual correctness. The earlier synthetic corpus and reports have been removed.
 
 ---
 
@@ -164,3 +165,8 @@ Automated tests cover citation rejection, history-aware retrieval inputs, sessio
   <img src="images/mobile1.png" alt="mobile UI 1" width="300">  
   <img src="images/mobile2.png" alt="mobile UI 2" width="300">  
 </div>
+
+
+## Real-document evaluation
+
+The [real PDF dataset](chatbox-backend/evaluation/real/README.md) includes the original 19-page research paper and a 9-page GDPR rights excerpt, retained in the repository. It has separate questions, source fingerprints, original-page mappings, and reports. The paper exceeds the public API's 10 MB upload limit; offline evaluation reads it directly without changing that limit.
