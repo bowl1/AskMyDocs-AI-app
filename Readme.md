@@ -39,9 +39,11 @@ bash run_local.sh
 
 ## 评测结果怎么看
 
-保留 40 道真实文档题：36 道有答案，4 道应拒答。[最新运行记录](chatbox-backend/evaluation/real/reports/improved-v2/qa.md)中，35/36 道命中预设答案短语，两次复跑均为 34/36；4 道应拒答题均拒答。详细问题和剩余缺陷见[复核说明](chatbox-backend/evaluation/real/reports/improved-v2/review.md)。
+保留 40 道真实文档题：36 道有答案，4 道应拒答。[改进版运行记录](chatbox-backend/evaluation/real/reports/improved-v2/qa.md)中，35/36 道命中预设答案短语，两次复跑均为 34/36；4 道应拒答题均拒答。详细问题和剩余缺陷见[复核说明](chatbox-backend/evaluation/real/reports/improved-v2/review.md)。
 
-这不是独立人工审核的答案准确率。短语出现不代表整句事实、单位和条件都正确；检索得分也只说明有没有找到参考原文。题目用于开发，仍需要更大的独立测试集与人工复核。此次交付改动没有重新运行付费模型评测，保留已有结果。
+这不是独立人工审核的答案准确率。短语出现不代表整句事实、单位和条件都正确；检索得分也只说明有没有找到参考原文。题目用于开发，仍需要更大的独立测试集与人工复核。
+
+最新一轮：正文提取由 pypdf 改为 PDFium，解决了单词被拆开的问题，并重跑了问答评测：[三次运行](chatbox-backend/evaluation/real/reports/pdfium-extraction/qa.md)均命中 35/36，4 道应拒答题均拒答；唯一未命中的是 t15（第 9.2 节的内容没有找到）。首轮检索略有下降：找全参考页由 30/36 变为 29/36，MRR@4 由 0.81 变为 0.76。
 
 ## 检查代码
 
