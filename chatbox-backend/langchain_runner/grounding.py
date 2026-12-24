@@ -105,7 +105,7 @@ def supported_claims(claims, raw, evidence, question=""):
         index = verdict["claim_index"]
         if type(index) is not int or index not in range(len(claims)) or index in indexed:
             raise ValueError("Invalid verification index")
-        if verdict["status"] not in {"supported", "contradicted", "insufficient"}:
+        if verdict["status"] not in {"supported", "contradicted", "insufficient", "harmful"}:
             raise ValueError("Invalid verification status")
         indexed[index] = verdict
     accepted, reasons = [], []
@@ -140,3 +140,23 @@ def supported_claims(claims, raw, evidence, question=""):
         located = [(item["citation_id"], locate_quote(item["quote"], evidence[item["citation_id"]].page_content)) for item in quotes]
         accepted.append({**claim, "quotes": [{"citation_id": key, "text": text} for key, text in located if text]})
     return accepted, reasons
+
+
+def verification_payload(claims, evidence):
+    # 同一证据只发送一次，避免多个论断重复携带长原文增加 token。
+    cited = dict.fromkeys(key for claim in claims for key in claim["citation_ids"])
+    return json.dumps({"claims": [{"claim_index": index, "text": claim["text"], "citation_ids": claim["citation_ids"]}
+                                  for index, claim in enumerate(claims)],
+                       "evidence": [{"citation_id": key, "text": evidence[key].page_content} for key in cited]}, ensure_ascii=False)
+
+
+def claim_text(claim):
+    return claim["text"].strip() + " " + "".join(f"[{key}]" for key in dict.fromkeys(claim["citation_ids"]))
+
+
+def describe_source(key, doc, numbered_claims, restore):
+    """生成界面所需的来源；claim 是论断在答案中的序号，界面据此只高亮支持所点论断的原文。"""
+    return {"id": key, "document_id": doc.metadata["document_id"], "page": doc.metadata["page"],
+            "source": restore(doc.metadata["source"]), "paragraph": doc.metadata.get("paragraph"), "text": restore(doc.page_content),
+            "quotes": [{"claim": number, "text": restore(quote["text"])} for number, claim in numbered_claims
+                       for quote in claim["quotes"] if quote["citation_id"] == key]}

@@ -64,12 +64,17 @@ export function PipelineProgress({
 }: PipelineProgressProps) {
   if (phase === "done")
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-blue-700">
-        <ShieldCheck aria-hidden className="h-4 w-4 shrink-0" />
-        {checkedClaims
-          ? `${plural(checkedClaims, "claim")} checked against ${plural(citedPassages, "passage")}`
-          : "No claim passed the check"}
-      </p>
+      <div>
+        <p className="flex items-center gap-2 text-sm font-medium text-blue-700">
+          <ShieldCheck aria-hidden className="h-4 w-4 shrink-0" />
+          {checkedClaims
+            ? `${plural(checkedClaims, "claim")} checked against ${plural(citedPassages, "passage")}`
+            : "No claim passed the check"}
+        </p>
+        <p className="mt-1 text-[13px] text-slate-600">
+          Matches what your PDF says, not whether the PDF is right.
+        </p>
+      </div>
     );
   const current = phaseStep[phase] ?? -1;
   if (current < 0) return null;

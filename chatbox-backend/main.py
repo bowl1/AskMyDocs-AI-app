@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from langchain_runner.qa import answer_with_context
+from langchain_runner.safety import Language, Style
 from langchain_runner.summarize import summarize_all_docs
 from langchain_runner.vectorstore import (PERSIST_DIRECTORY, add_pdf_to_vectorstore,
     delete_document, delete_session, list_documents)
@@ -85,8 +86,8 @@ class ChatMessage(BaseModel):
 
 
 class SummaryRequest(BaseModel):
-    style: str = Field(default="Formal", max_length=40)
-    language: str = Field(default="English", max_length=40)
+    style: Style = "Formal"
+    language: Language = "English"
     document_ids: list[str] = Field(default_factory=list, max_length=5)
 
 
@@ -185,8 +186,8 @@ def summarize(body: SummaryRequest, session_id: str = Depends(current_session)):
     validate_selection(session_id, body.document_ids)
     charge(session_id, units=SUMMARY_UNITS)
     try:
-        reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids)
-        return {"reply": reply, "covered_chunks": count, "coverage": "all selected text chunks"}
+        reply, count, sources = summarize_all_docs(body.language, body.style, session_id, body.document_ids)
+        return {"reply": reply, "sources": sources, "covered_chunks": count, "coverage": "all selected text chunks"}
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception:
@@ -235,9 +236,9 @@ async def write_stream(request: Request, body: RequestBody, session_id: str = De
 @app.post("/summarize/stream")
 async def summary_stream(request: Request, body: SummaryRequest, session_id: str = Depends(current_session)):
     def operation(emit, cancelled):
-        reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids,
+        reply, count, sources = summarize_all_docs(body.language, body.style, session_id, body.document_ids,
             on_event=emit, cancel_event=cancelled)
-        return {"reply": reply, "sources": [], "covered_chunks": count}
+        return {"reply": reply, "sources": sources, "covered_chunks": count}
     return await stream_operation(request, body, session_id, operation, units=SUMMARY_UNITS)
 
 

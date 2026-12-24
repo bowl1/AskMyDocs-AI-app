@@ -66,5 +66,5 @@ def test_table_chunks_are_not_merged_with_text_or_summarized(monkeypatch):
     assert [item.page_content for item in vectorstore.expand_context([table], "alice")] == [table.page_content]
     assert "Table 7" not in vectorstore.expand_context([docs[0]], "alice")[0].page_content
     monkeypatch.setattr(summarize, "session_docs", lambda *args: docs)
-    monkeypatch.setattr(summarize, "summarize_docs", lambda docs, *args: docs)
-    assert summarize.summarize_all_docs("English", "Formal", "alice") == ([docs[0]], 1)
+    monkeypatch.setattr(summarize, "summarize_docs", lambda docs, *args: (docs, []))
+    assert summarize.summarize_all_docs("English", "Formal", "alice") == ([docs[0]], 1, [])

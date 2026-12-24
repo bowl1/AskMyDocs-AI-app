@@ -309,3 +309,43 @@ test("earlier answers keep their sources, also after a reload", async ({
     page.getByText("1 claim checked against 1 passage"),
   ).toBeVisible();
 });
+
+test("a flagged document shows a warning and a summary shows its sources", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/documents", (route) =>
+    route.fulfill({
+      json: { documents: [{ ...document, flagged_pages: [3] }] },
+    }),
+  );
+  const text = "Replies are due in one month. [C1]";
+  const sources = [
+    {
+      id: "C1",
+      document_id: "sample",
+      page: 2,
+      source: "gdpr-rights-sample.pdf",
+      text: "Replies are due in one month.",
+      quotes: [{ claim: 0, text: "Replies are due in one month." }],
+    },
+  ];
+  await page.route("**/api/summarize/stream", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body:
+        frame("claim", { text, sources }) +
+        frame("done", { reply: text, sources, covered_chunks: 45 }),
+    }),
+  );
+  await page.reload();
+  await expect(page.getByText(/Page 3 has text that looks like/)).toBeVisible();
+  await page.getByRole("button", { name: "Summarize PDF" }).click();
+  await expect(
+    page.getByText("1 claim checked against 1 passage"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open source C1" }).click();
+  await expect(page.locator("mark")).toHaveText(
+    "Replies are due in one month.",
+  );
+});

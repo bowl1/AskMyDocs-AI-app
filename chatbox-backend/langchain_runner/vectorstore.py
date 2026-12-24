@@ -11,6 +11,7 @@ from langchain_core.documents import Document
 from pypdf import PdfReader
 from .chunking import CHUNKING_VERSION, sentence_span, split_page
 from .extraction import extract_pages
+from .safety import find_injections
 from .tables import extract_tables
 
 _open_lock = Lock()
@@ -54,9 +55,11 @@ def list_documents(session_id):
     grouped = {}
     for doc in session_docs(session_id):
         meta = doc.metadata
-        item = grouped.setdefault(meta["document_id"], {"id": meta["document_id"], "name": meta["source"], "chunks": 0})
+        item = grouped.setdefault(meta["document_id"], {"id": meta["document_id"], "name": meta["source"], "chunks": 0, "flagged_pages": set()})
         item["chunks"] += 1
-    return list(grouped.values())
+        if meta.get("flagged"):
+            item["flagged_pages"].add(meta["page"])
+    return [{**item, "flagged_pages": sorted(item["flagged_pages"])} for item in grouped.values()]
 
 
 def add_pdf_to_vectorstore(file_bytes, filename, session_id):
@@ -73,6 +76,9 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
     if len(reader.pages) > MAX_PAGES:
         raise ValueError(f"PDF must have at most {MAX_PAGES} pages.")
     texts, metadata, ids = [], [], []
+    pages = extract_pages(file_bytes)
+    # 入库只做标记，供界面提醒；真正的移除在每次发给模型之前进行。
+    flagged = {number for number, text in enumerate(pages, 1) if find_injections(text)}
 
     def add_chunk(chunk, page_number, paragraph, kind):
         index = len(texts)
@@ -81,10 +87,10 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         ids.append(f"{session_id}:{document_id}:{index}")
         metadata.append({"session_id": session_id, "document_id": document_id,
                          "source": filename, "page": page_number,
-                         "paragraph": paragraph, "chunk_order": index, "kind": kind,
+                         "paragraph": paragraph, "chunk_order": index, "kind": kind, "flagged": page_number in flagged,
                          "chunking_version": CHUNKING_VERSION})
 
-    for page_number, text in enumerate(extract_pages(file_bytes), 1):
+    for page_number, text in enumerate(pages, 1):
         for paragraph, content in enumerate(re.split(r"\n\s*\n", text), 1):
             for chunk in split_page(content):
                 add_chunk(chunk, page_number, paragraph, "text")
@@ -103,7 +109,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         # 入库可能部分成功；按会话和文档清理，避免重试时留下不完整索引。
         store.delete(where=scope(session_id, [document_id]))
         raise
-    return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False}
+    return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False, "flagged_pages": sorted(flagged)}
 
 
 def retrieve(question, session_id, document_ids=None, strategy=None, exclude=frozenset()):

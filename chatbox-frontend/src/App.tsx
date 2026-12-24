@@ -193,7 +193,7 @@ const Home = () => {
       active.signal.throwIfAborted();
       setResponse(result.reply);
       setSources(result.sources || []);
-      setPhase(summary ? "" : "done");
+      setPhase("done");
       // The question now heads the answer; a failed one stays for retrying.
       if (!summary) setIntent("");
       setStatus(
@@ -354,6 +354,13 @@ const Home = () => {
                       <span className="whitespace-nowrap text-[13px] text-slate-600">
                         ({doc.chunks} chunks)
                       </span>
+                      {!!doc.flagged_pages?.length && (
+                        <span className="mt-1 block text-[13px] text-amber-800">
+                          Page {doc.flagged_pages.join(", ")} has text that
+                          looks like instructions to an AI. It is left out of
+                          answers; check whether you trust this file.
+                        </span>
+                      )}
                     </span>
                   </label>
                   <button
@@ -395,6 +402,11 @@ const Home = () => {
               Private anonymous session, expires after 24 hours. Up to 5 PDFs of
               100 pages each and 30 operations. Summaries cover up to 80 text
               chunks.
+            </p>
+            <p className="mt-2">
+              Relevant passages are sent to DeepSeek. Emails, phone numbers,
+              card numbers and common ID numbers are replaced first; names and
+              addresses are not.
             </p>
           </details>
         </aside>
