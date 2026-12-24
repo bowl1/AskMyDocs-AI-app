@@ -1,4 +1,5 @@
 import logging
+import shutil
 import os
 import secrets
 import sqlite3
@@ -10,6 +11,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+import streaming
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -24,6 +26,7 @@ app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http
                    allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type", "X-Session-Token"])
 # 单进程内串行化 SQLite 操作和入库/删除；不能替代多进程或分布式锁。
 lock = RLock()
+store_lock = RLock()
 MAX_BYTES = 10 * 1024 * 1024
 TTL = 24 * 3600
 
@@ -123,7 +126,7 @@ async def upload_pdf(file: UploadFile = File(...), session_id: str = Depends(cur
             raise HTTPException(400, "Invalid PDF signature.")
         charge(session_id)
         def ingest():
-            with lock:
+            with store_lock:
                 return add_pdf_to_vectorstore(data, Path(file.filename).name, session_id)
         # PDF 解析和 embedding 是同步工作，放在线程池中避免阻塞事件循环。
         result = await run_in_threadpool(ingest)
@@ -141,7 +144,7 @@ async def upload_pdf(file: UploadFile = File(...), session_id: str = Depends(cur
 
 @app.delete("/documents/{document_id}")
 def remove_document(document_id: str, session_id: str = Depends(current_session)):
-    with lock:
+    with store_lock:
         validate_selection(session_id, [document_id])
         delete_document(session_id, document_id)
     return {"status": "ok"}
@@ -175,3 +178,59 @@ def summarize(body: SummaryRequest, session_id: str = Depends(current_session)):
     except Exception:
         logger.exception("Summarization failed")
         raise HTTPException(502, "Summary generation failed. Please try again.")
+
+
+@app.get("/ready")
+def ready():
+    # 不发付费模型请求，也不把密钥、路径或内部异常返回给外部。
+    try:
+        with database() as conn:
+            conn.execute("SELECT 1").fetchone()
+        configured = bool(os.getenv("DEEPSEEK_API_KEY"))
+        storage_ok = shutil.disk_usage(PERSIST_DIRECTORY).free >= 50 * 1024 * 1024
+    except Exception:
+        raise HTTPException(503, "Storage is not ready.")
+    if not configured or not storage_ok:
+        raise HTTPException(503, "Service configuration or storage is not ready.")
+    return {"status": "ready"}
+
+
+async def stream_operation(request, body, session_id, operation):
+    streaming.reserve(session_id)
+    try:
+        await run_in_threadpool(validate_selection, session_id, body.document_ids)
+        charge(session_id)
+    except BaseException:
+        streaming.release(session_id)
+        raise
+    return streaming.response(request, session_id, operation)
+
+
+@app.post("/write/stream")
+async def write_stream(request: Request, body: RequestBody, session_id: str = Depends(current_session)):
+    if not body.intent.strip():
+        raise HTTPException(400, "Please provide a question.")
+    def operation(emit, cancelled):
+        reply, sources = answer_with_context(body.intent, body.language, body.style, session_id,
+            body.document_ids, [message.model_dump() for message in body.history],
+            on_event=emit, cancel_event=cancelled)
+        return {"reply": reply, "sources": sources}
+    return await stream_operation(request, body, session_id, operation)
+
+
+@app.post("/summarize/stream")
+async def summary_stream(request: Request, body: SummaryRequest, session_id: str = Depends(current_session)):
+    def operation(emit, cancelled):
+        reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids,
+            on_event=emit, cancel_event=cancelled)
+        return {"reply": reply, "sources": [], "covered_chunks": count}
+    return await stream_operation(request, body, session_id, operation)
+
+
+@app.get("/samples/gdpr.pdf")
+def sample_pdf():
+    from fastapi.responses import FileResponse
+    path = Path(__file__).parent / "evaluation/real/documents/gdpr-data-subject-rights-excerpt-en.pdf"
+    if not path.is_file():
+        raise HTTPException(404, "Sample document is unavailable.")
+    return FileResponse(path, media_type="application/pdf", filename="gdpr-rights-sample.pdf")

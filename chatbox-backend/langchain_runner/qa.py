@@ -1,6 +1,7 @@
 import json
 import time
 from .chains import get_chain
+from .events import check_cancelled
 from .grounding import parse_claims, parse_json, parse_missing, supported_claims
 from .retrieval import identity
 from .vectorstore import retrieve, expand_context
@@ -20,19 +21,30 @@ def _seen(windows):
 
 
 def answer_with_context(question, language, style, session_id, document_ids=None, history=None,
-                        *, retrieval_strategy=None, diagnostics=None):
+                        *, retrieval_strategy=None, diagnostics=None, on_event=None, cancel_event=None):
     # 诊断仅由离线评测传入；常规 API 不返回历史、检索轨迹或模型用量。
     from .usage import UsageCounter
     usage = UsageCounter() if diagnostics is not None else None
     trace = diagnostics if diagnostics is not None else {}
     options = {} if retrieval_strategy is None else {"strategy": retrieval_strategy}
 
+    def emit(kind, payload):
+        check_cancelled(cancel_event)
+        if on_event is not None:
+            on_event(kind, payload)
+
     def invoke(name, payload):
+        check_cancelled(cancel_event)
+        emit("status", {"phase": {"rewrite": "understanding", "qa": "drafting", "verify": "checking"}[name]})
         chain = get_chain(name)
         if usage is None:
-            return chain.invoke(payload).strip()
+            result = chain.invoke(payload).strip()
+            check_cancelled(cancel_event)
+            return result
         try:
-            return chain.invoke(payload, config={"callbacks": [usage]}).strip()
+            result = chain.invoke(payload, config={"callbacks": [usage]}).strip()
+            check_cancelled(cancel_event)
+            return result
         finally:
             diagnostics["usage"] = usage.snapshot()
 
@@ -68,6 +80,7 @@ def answer_with_context(question, language, style, session_id, document_ids=None
     if history:
         search_question = invoke("rewrite", {"question": question, "history": history_text})[:1000] or question
     started = time.perf_counter()
+    emit("status", {"phase": "searching"})
     docs = retrieve(search_question, session_id, document_ids, **options)
     trace.update({"search_question": search_question, "retrieval_seconds": time.perf_counter() - started,
                   "retrieved": _locations(docs)})
@@ -88,7 +101,19 @@ def answer_with_context(question, language, style, session_id, document_ids=None
     if not accepted and not missing:
         missing = [{"part": question, "query": search_question}]
 
+    def publish(claims, catalog):
+        for claim in claims:
+            ids = list(dict.fromkeys(claim["citation_ids"]))
+            emit("claim", {"text": claim["text"].strip() + " " + "".join(f"[{key}]" for key in ids),
+                           "sources": [{"id": key, "document_id": catalog[key].metadata["document_id"],
+                               "page": catalog[key].metadata["page"], "source": catalog[key].metadata["source"],
+                               "paragraph": catalog[key].metadata.get("paragraph"), "text": catalog[key].page_content}
+                               for key in ids]})
+
+    # 只有通过核对的事实才进入流；后续补查完成后继续追加。
+    publish(accepted, evidence)
     if missing:
+        emit("status", {"phase": "searching_more"})
         # 只在有缺漏时补查，且最多一次；只看新片段，已核验的事实保留。
         found, seen = [], _seen(docs)
         for item in missing:
@@ -108,6 +133,7 @@ def answer_with_context(question, language, style, session_id, document_ids=None
                 known = {claim["text"].strip() for claim in accepted}
                 added = [claim for claim in added if claim["text"].strip() not in known]
                 if added:
+                    publish(added, more)
                     accepted, missing = accepted + added, still_missing
                     evidence.update(more)
                 trace["follow_up"]["added_claims"] = len(added)

@@ -94,3 +94,41 @@ def test_invalid_follow_up_keeps_verified_first_round(pipeline):
     reply, sources = ask()
     assert reply.startswith(FIRST) and "Not found" in reply
     assert [source["id"] for source in sources] == ["C1"]
+
+
+def test_stream_publishes_only_after_verification(pipeline):
+    _, chains = pipeline([answer([(FIRST, "C1")])], [verdicts([("C1", FIRST)])], [[doc(FIRST)]])
+    events = []
+    def receive(kind, data):
+        if kind == "claim":
+            assert chains["verify"].invoke.call_count == 1
+        events.append((kind, data))
+    qa.answer_with_context("Which model?", "English", "Formal", "alice", on_event=receive)
+    assert [data["text"] for kind, data in events if kind == "claim"] == [FIRST + " [C1]"]
+
+
+def test_cancel_after_draft_skips_verification(pipeline):
+    from threading import Event
+    from langchain_runner.events import OperationCancelled
+    cancelled = Event()
+    _, chains = pipeline([], [], [[doc(FIRST)]])
+    def draft(*args, **kwargs):
+        cancelled.set()
+        return answer([(FIRST, "C1")])
+    chains["qa"].invoke.side_effect = draft
+    with pytest.raises(OperationCancelled):
+        qa.answer_with_context("Which model?", "English", "Formal", "alice", cancel_event=cancelled)
+    chains["verify"].invoke.assert_not_called()
+
+
+def test_cancel_after_verified_claim_skips_follow_up(pipeline):
+    from threading import Event
+    from langchain_runner.events import OperationCancelled
+    cancelled = Event()
+    retrieve, _ = pipeline([answer([(FIRST, "C1")])], [verdicts([("C1", FIRST)], [GAP])], [[doc(FIRST)]])
+    def receive(kind, data):
+        if kind == "claim":
+            cancelled.set()
+    with pytest.raises(OperationCancelled):
+        qa.answer_with_context("Which model and limitation?", "English", "Formal", "alice", on_event=receive, cancel_event=cancelled)
+    assert retrieve.call_count == 1

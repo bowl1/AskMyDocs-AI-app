@@ -151,3 +151,42 @@ def test_summary_limit_rejects_without_partial_processing(monkeypatch):
     with pytest.raises(ValueError, match="80 chunks"):
         summarize.summarize_all_docs("English", "Formal", "alice")
     chain.assert_not_called()
+
+
+def test_stream_routes_require_session_and_release_invalid_selection(client):
+    assert client.post("/write/stream", json={"intent": "question"}).status_code == 401
+    headers = token(client)
+    response = client.post("/write/stream", headers=headers, json={"intent": "question", "document_ids": ["other-doc"]})
+    assert response.status_code == 404
+    import streaming
+    assert headers["X-Session-Token"] not in streaming._active
+    with main.database() as conn:
+        assert conn.execute("SELECT requests FROM sessions WHERE token=?", (headers["X-Session-Token"],)).fetchone()[0] == 0
+
+
+def test_stream_charge_once_and_complete(client, monkeypatch):
+    def answer(*args, on_event, cancel_event):
+        on_event("claim", {"text": "Checked fact [C1]", "sources": []})
+        return "Checked fact [C1]", []
+    monkeypatch.setattr(main, "answer_with_context", answer)
+    headers = token(client)
+    response = client.post("/write/stream", headers=headers, json={"intent": "question"})
+    assert response.status_code == 200 and "event: done" in response.text
+    assert response.headers["x-accel-buffering"] == "no"
+    with main.database() as conn:
+        assert conn.execute("SELECT requests FROM sessions WHERE token=?", (headers["X-Session-Token"],)).fetchone()[0] == 1
+
+
+def test_ready_checks_config_and_does_not_call_model(client, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    assert client.get("/health").status_code == 200
+    assert client.get("/ready").status_code == 503
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "configured-test-only")
+    assert client.get("/ready").status_code == 200
+
+
+def test_public_sample_is_a_real_small_pdf(client):
+    response = client.get("/samples/gdpr.pdf")
+    assert response.status_code == 200
+    assert response.content.startswith(b"%PDF-")
+    assert len(response.content) < main.MAX_BYTES
