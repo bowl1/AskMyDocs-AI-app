@@ -29,3 +29,7 @@ dependencies = [
 
 [tool.setuptools]
 packages = ["langchain_runner"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

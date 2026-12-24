@@ -8,6 +8,9 @@ import tsParser from "@typescript-eslint/parser";
 import prettier from "eslint-config-prettier";
 
 export default [
+  // 构建产物不参与检查
+  { ignores: ["**/dist/**"] },
+
   // 基础 JS 推荐规则
   js.configs.recommended,
 
