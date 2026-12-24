@@ -18,6 +18,7 @@ import {
   type StoredDocument,
   type ConversationMessage,
   type Source,
+  type SourceSelection,
 } from "./api";
 import UploadCard from "./components/UploadCard";
 import ResponseSection from "./components/ResponseSection";
@@ -38,12 +39,20 @@ const Home = () => {
       setResponse((previous) =>
         previous ? `${previous}\n\n${event.data.text}` : event.data.text,
       );
-      setSources((previous) => [
-        ...previous,
-        ...event.data.sources.filter(
-          (source) => !previous.some((item) => item.id === source.id),
-        ),
-      ]);
+      // A later claim may cite a known source; keep the passage, add its quotes.
+      setSources((previous) => {
+        const merged = [...previous];
+        for (const source of event.data.sources) {
+          const at = merged.findIndex((item) => item.id === source.id);
+          if (at < 0) merged.push(source);
+          else
+            merged[at] = {
+              ...merged[at],
+              quotes: [...(merged[at].quotes ?? []), ...(source.quotes ?? [])],
+            };
+        }
+        return merged;
+      });
     } else {
       setPhase(event.data.phase);
       const messages: Record<string, string> = {
@@ -67,9 +76,10 @@ const Home = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [sources, setSources] = useState<Source[]>([]);
-  const [selectedSource, setSelectedSource] = useState<string | null>(null);
+  const [selectedSource, setSelectedSource] = useState<SourceSelection | null>(
+    null,
+  );
   const [asked, setAsked] = useState("");
-  const evidence = useRef<HTMLDivElement>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMsg, setUploadMsg] = useState<string>("");
@@ -271,14 +281,6 @@ const Home = () => {
   // 移除待上传文件与删除已入库文档是两个独立操作。
   const removeFile = () => setPdfFile(null);
 
-  // Focus moves to the passage so keyboard and small-screen users land on it.
-  const openSource = (id: string) => {
-    setSelectedSource(id);
-    requestAnimationFrame(() => {
-      evidence.current?.focus({ preventScroll: true });
-      evidence.current?.scrollIntoView({ block: "nearest" });
-    });
-  };
   const answering = loading || summarizing;
   const latestShown =
     !!response && history[history.length - 1]?.content === response;
@@ -497,7 +499,8 @@ const Home = () => {
               copied={copied}
               onCopy={handleCopy}
               sources={sources}
-              onOpenSource={openSource}
+              selected={selectedSource}
+              onOpenSource={setSelectedSource}
             />
           </div>
           <HistoryCard
@@ -510,11 +513,10 @@ const Home = () => {
 
         <EvidencePanel
           sources={sources}
-          selectedId={selectedSource}
-          onSelect={openSource}
+          selection={selectedSource}
+          onSelect={setSelectedSource}
           hasResponse={!!response}
           busy={answering}
-          panelRef={evidence}
         />
       </div>
     </div>

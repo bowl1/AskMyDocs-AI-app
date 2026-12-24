@@ -106,3 +106,20 @@ def test_quote_matching_tolerates_only_pdf_whitespace_noise():
     claims = [{"text": "Human intervention is a right.", "citation_ids": ["C1"]}]
     assert supported_claims(claims, verdict("the right to obtain human\nintervention"), {"C1": doc(passage)})[0]
     assert not supported_claims(claims, verdict("the right to refuse human intervention"), {"C1": doc(passage)})[0]
+
+
+def test_located_quote_is_a_verbatim_passage_with_original_line_breaks():
+    from langchain_runner.grounding import locate_quote
+    passage = "Intro.\nThe con\ufb01rmed right to obtain human\nintervention applies. End."
+    located = locate_quote("The confirmed right to obtain human intervention", passage)
+    assert located == "The con\ufb01rmed right to obtain human\nintervention"
+    assert located in passage
+    assert locate_quote("a right that is absent", passage) is None
+
+
+def test_accepted_claim_carries_its_own_quotes():
+    text = "The period is one month. It may be extended."
+    claims = [{"text": "The period is one month.", "citation_ids": ["C1"]}]
+    accepted, _ = supported_claims(claims, verdict("The period is one month."), {"C1": doc(text)})
+    assert accepted[0]["quotes"] == [{"citation_id": "C1", "text": "The period is one month."}]
+    assert "quotes" not in claims[0]

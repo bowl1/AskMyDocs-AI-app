@@ -1,5 +1,5 @@
 import { Button } from "./ui/button";
-import { type Source } from "../api";
+import { type Source, type SourceSelection } from "../api";
 
 type ResponseSectionProps = {
   question: string;
@@ -7,7 +7,8 @@ type ResponseSectionProps = {
   copied: boolean;
   onCopy: () => void;
   sources: Source[];
-  onOpenSource: (id: string) => void;
+  selected: SourceSelection | null;
+  onOpenSource: (selection: SourceSelection) => void;
 };
 
 export default function ResponseSection({
@@ -16,9 +17,18 @@ export default function ResponseSection({
   copied,
   onCopy,
   sources,
+  selected,
   onOpenSource,
 }: ResponseSectionProps) {
   if (!response) return null;
+  const parts = response.split(/(\[C\d+\])/g);
+  // Every claim ends with one run of citations, so a new run is a new claim.
+  const startsRun = parts.map(
+    (part, index) => index % 2 === 1 && !!parts[index - 1].trim(),
+  );
+  const claimOf = parts.map(
+    (_, index) => startsRun.slice(0, index + 1).filter(Boolean).length - 1,
+  );
   return (
     <section
       aria-label="Answer"
@@ -41,15 +51,18 @@ export default function ResponseSection({
         className="mt-3 max-w-[70ch] whitespace-pre-line break-words text-base leading-[1.75] text-slate-900"
         data-testid="main-reply"
       >
-        {response.split(/(\[C\d+\])/g).map((part, index) => {
+        {parts.map((part, index) => {
           const id = /^\[(C\d+)\]$/.exec(part)?.[1];
+          const active =
+            !!id && selected?.id === id && selected.claim === claimOf[index];
           return id && sources.some((source) => source.id === id) ? (
             <button
               key={index}
               type="button"
-              className="mx-0.5 rounded-md bg-blue-600 px-1.5 text-sm font-semibold leading-6 text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              aria-pressed={active}
+              className="mx-0.5 rounded-md bg-blue-600 px-1.5 text-sm font-semibold leading-6 text-white transition hover:bg-blue-700 aria-pressed:bg-amber-200 aria-pressed:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               aria-label={`Open source ${id}`}
-              onClick={() => onOpenSource(id)}
+              onClick={() => onOpenSource({ id, claim: claimOf[index] })}
             >
               {id}
             </button>

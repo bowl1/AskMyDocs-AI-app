@@ -101,14 +101,19 @@ def answer_with_context(question, language, style, session_id, document_ids=None
     if not accepted and not missing:
         missing = [{"part": question, "query": search_question}]
 
-    def publish(claims, catalog):
-        for claim in claims:
+    def describe(key, catalog, numbered_claims):
+        # claim 是论断在答案中的序号；界面据此只高亮支持所点论断的原文。
+        doc = catalog[key]
+        return {"id": key, "document_id": doc.metadata["document_id"], "page": doc.metadata["page"],
+                "source": doc.metadata["source"], "paragraph": doc.metadata.get("paragraph"), "text": doc.page_content,
+                "quotes": [{"claim": number, "text": quote["text"]} for number, claim in numbered_claims
+                           for quote in claim["quotes"] if quote["citation_id"] == key]}
+
+    def publish(claims, catalog, first=0):
+        for number, claim in enumerate(claims, first):
             ids = list(dict.fromkeys(claim["citation_ids"]))
             emit("claim", {"text": claim["text"].strip() + " " + "".join(f"[{key}]" for key in ids),
-                           "sources": [{"id": key, "document_id": catalog[key].metadata["document_id"],
-                               "page": catalog[key].metadata["page"], "source": catalog[key].metadata["source"],
-                               "paragraph": catalog[key].metadata.get("paragraph"), "text": catalog[key].page_content}
-                               for key in ids]})
+                           "sources": [describe(key, catalog, [(number, claim)]) for key in ids]})
 
     # 只有通过核对的事实才进入流；后续补查完成后继续追加。
     publish(accepted, evidence)
@@ -133,7 +138,7 @@ def answer_with_context(question, language, style, session_id, document_ids=None
                 known = {claim["text"].strip() for claim in accepted}
                 added = [claim for claim in added if claim["text"].strip() not in known]
                 if added:
-                    publish(added, more)
+                    publish(added, more, len(accepted))
                     accepted, missing = accepted + added, still_missing
                     evidence.update(more)
                 trace["follow_up"]["added_claims"] = len(added)
@@ -153,8 +158,5 @@ def answer_with_context(question, language, style, session_id, document_ids=None
         answer += "\n\n" + "\n".join(label + item["part"] for item in missing)
     # 保留首次引用顺序并去重，仅返回实际声明引用的证据及原文。
     citations = dict.fromkeys(key for claim in accepted for key in claim["citation_ids"])
-    sources = [{"id": key, "document_id": evidence[key].metadata["document_id"],
-                "page": evidence[key].metadata["page"], "source": evidence[key].metadata["source"],
-                "paragraph": evidence[key].metadata.get("paragraph"), "text": evidence[key].page_content}
-               for key in citations]
+    sources = [describe(key, evidence, list(enumerate(accepted))) for key in citations]
     return answer, sources

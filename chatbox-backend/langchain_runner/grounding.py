@@ -20,6 +20,19 @@ def compact(text):
     return "".join(normalized(text).split())
 
 
+def locate_quote(quote, text):
+    """返回摘录在原文中的逐字片段（含原有换行），供界面高亮；无法定位时返回 None。"""
+    characters, positions = [], []
+    for position, original in enumerate(text):
+        for character in unicodedata.normalize("NFKC", original):
+            if not character.isspace():
+                characters.append(character)
+                positions.append(position)
+    target = compact(quote)
+    start = "".join(characters).find(target) if target else -1
+    return text[positions[start]:positions[start + len(target) - 1] + 1] if start >= 0 else None
+
+
 # 条款、章节、图表编号是定位信息而非数值；复数形式允许 "Sections 3.2 and 9.2" 这类并列。
 _LABEL = r"\d+(?:\.\d+)*(?:\(\w{1,3}\))*"
 LOCATOR = re.compile(
@@ -124,5 +137,6 @@ def supported_claims(claims, raw, evidence, question=""):
         if not (values <= available and locator_values(claim["text"]) <= available | locator_values(question)):
             reasons.append({"claim_index": index, "reason": "unsupported_number"})
             continue
-        accepted.append(claim)
+        located = [(item["citation_id"], locate_quote(item["quote"], evidence[item["citation_id"]].page_content)) for item in quotes]
+        accepted.append({**claim, "quotes": [{"citation_id": key, "text": text} for key, text in located if text]})
     return accepted, reasons

@@ -180,3 +180,68 @@ test("small screen layout and expired session clear old evidence", async ({
     ),
   ).toEqual([]);
 });
+
+test("a citation highlights only the text supporting its claim", async ({
+  page,
+}) => {
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  const first = "The reply is due\nwithin one month.";
+  const second = "It may be extended by two months.";
+  const source = {
+    id: "C1",
+    document_id: "sample",
+    page: 2,
+    source: "gdpr-rights-sample.pdf",
+    text: `${"Unrelated opening text.\n".repeat(60)}${first} ${second} End.`,
+  };
+  const claims = [
+    { text: "Due in one month. [C1]", quote: first },
+    { text: "Two more months are possible. [C1]", quote: second },
+  ];
+  await page.route("**/api/write/stream", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body:
+        claims
+          .map(({ text, quote }, claim) =>
+            frame("claim", {
+              text,
+              sources: [{ ...source, quotes: [{ claim, text: quote }] }],
+            }),
+          )
+          .join("") +
+        frame("done", {
+          reply: claims.map(({ text }) => text).join("\n"),
+          sources: [
+            {
+              ...source,
+              quotes: claims.map(({ quote }, claim) => ({
+                claim,
+                text: quote,
+              })),
+            },
+          ],
+        }),
+    }),
+  );
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill("When is a reply due?");
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  const marks = page.locator("mark");
+  const citations = page.getByRole("button", { name: "Open source C1" });
+  await expect(marks).toHaveCount(2);
+  await citations.nth(1).click();
+  await expect(marks).toHaveText([second]);
+  await expect(marks).toBeInViewport();
+  await citations.nth(0).click();
+  await expect(marks).toHaveText([first]);
+  await page.getByRole("button", { name: "C1 · page 2" }).click();
+  await expect(marks).toHaveCount(2);
+});

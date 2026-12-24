@@ -9,7 +9,11 @@ export type Source = {
   source: string;
   paragraph?: number;
   text: string;
+  // Verified excerpts of `text`, tagged with the claim (0-based) they support.
+  quotes?: { claim: number; text: string }[];
 };
+// `claim` is null when a source is opened directly rather than from a claim.
+export type SourceSelection = { id: string; claim: number | null };
 export type StoredDocument = { id: string; name: string; chunks: number };
 // Vite 在构建时替换环境变量，部署后修改容器环境不会改变已生成的前端代码。
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";

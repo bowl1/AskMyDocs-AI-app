@@ -1,13 +1,12 @@
-import { type RefObject } from "react";
-import { type Source } from "../api";
+import { useEffect, useRef } from "react";
+import { type Source, type SourceSelection } from "../api";
 
 type EvidencePanelProps = {
   sources: Source[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  selection: SourceSelection | null;
+  onSelect: (selection: SourceSelection) => void;
   hasResponse: boolean;
   busy: boolean;
-  panelRef: RefObject<HTMLDivElement | null>;
 };
 
 const sheet = "rounded-xl border border-blue-100 bg-blue-50/60 p-4";
@@ -46,18 +45,62 @@ const Example = () => (
   </>
 );
 
+// Splits a passage into plain and highlighted runs; overlapping quotes merge.
+function highlight(text: string, quotes: string[]) {
+  const ranges = quotes
+    .map((quote) => ({ start: text.indexOf(quote), length: quote.length }))
+    .filter(({ start, length }) => start >= 0 && length > 0)
+    .sort((a, b) => a.start - b.start);
+  const runs: { text: string; marked: boolean }[] = [];
+  let at = 0;
+  for (const { start, length } of ranges) {
+    const end = start + length;
+    if (end <= at) continue;
+    if (start > at) runs.push({ text: text.slice(at, start), marked: false });
+    runs.push({ text: text.slice(Math.max(at, start), end), marked: true });
+    at = end;
+  }
+  runs.push({ text: text.slice(at), marked: false });
+  return runs;
+}
+
 export default function EvidencePanel({
   sources,
-  selectedId,
+  selection,
   onSelect,
   hasResponse,
   busy,
-  panelRef,
 }: EvidencePanelProps) {
   const selected =
-    sources.find((source) => source.id === selectedId) ?? sources[0];
+    sources.find((source) => source.id === selection?.id) ?? sources[0];
+  const claim = selection?.claim ?? null;
+  const runs = selected
+    ? highlight(
+        selected.text,
+        (selected.quotes ?? [])
+          .filter((quote) => claim === null || quote.claim === claim)
+          .map((quote) => quote.text),
+      )
+    : [];
+  const container = useRef<HTMLElement>(null);
+  const passage = useRef<HTMLDivElement>(null);
+  // Each click creates a new selection, so reopening a source scrolls again.
+  useEffect(() => {
+    const aside = container.current;
+    if (!selection || !aside || !passage.current) return;
+    // Keyboard and small-screen users land on the passage.
+    passage.current.focus({ preventScroll: true });
+    const target = passage.current.querySelector("mark") ?? passage.current;
+    if (getComputedStyle(aside).overflowY === "auto") {
+      // Wide layout: scroll only the panel, so the answer stays in place.
+      const offset =
+        target.getBoundingClientRect().top - aside.getBoundingClientRect().top;
+      aside.scrollTo({ top: aside.scrollTop + offset - 180 });
+    } else target.scrollIntoView({ block: "center" });
+  }, [selection]);
   return (
     <aside
+      ref={container}
       aria-label="Sources"
       className="min-w-0 rounded-2xl border border-blue-100/70 bg-white/90 p-5 shadow-xl shadow-blue-100/40 backdrop-blur lg:col-start-2 xl:sticky xl:top-6 xl:col-start-auto xl:max-h-[calc(100vh-3rem)] xl:self-start xl:overflow-y-auto"
     >
@@ -72,14 +115,14 @@ export default function EvidencePanel({
                 aria-pressed={selected.id === source.id}
                 title={source.source}
                 className="min-h-10 rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50 aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white"
-                onClick={() => onSelect(source.id)}
+                onClick={() => onSelect({ id: source.id, claim: null })}
               >
                 {source.id} · page {source.page}
               </button>
             ))}
           </div>
           <div
-            ref={panelRef}
+            ref={passage}
             role="region"
             tabIndex={-1}
             aria-label={`Source ${selected.id} passage`}
@@ -93,8 +136,27 @@ export default function EvidencePanel({
                 page {selected.page}
               </span>
             </p>
+            {runs.some((run) => run.marked) && (
+              <p className="mt-3 text-[13px] text-slate-600">
+                Highlighted:{" "}
+                {claim === null
+                  ? "text supporting the claims that cite this source"
+                  : "text supporting the claim you selected"}
+              </p>
+            )}
             <blockquote className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
-              {selected.text}
+              {runs.map((run, index) =>
+                run.marked ? (
+                  <mark
+                    key={index}
+                    className="box-decoration-clone bg-amber-200/80 px-0.5 text-slate-900"
+                  >
+                    {run.text}
+                  </mark>
+                ) : (
+                  run.text
+                ),
+              )}
             </blockquote>
           </div>
         </>
