@@ -145,7 +145,7 @@ def test_ingestion_metadata_and_empty_pdf(monkeypatch):
 
 
 def test_summary_limit_rejects_without_partial_processing(monkeypatch):
-    monkeypatch.setattr(summarize, "session_docs", lambda *args: [None] * 81)
+    monkeypatch.setattr(summarize, "session_docs", lambda *args: [Document(page_content="x", metadata={})] * 81)
     chain = MagicMock()
     monkeypatch.setattr(summarize, "get_chain", chain)
     with pytest.raises(ValueError, match="80 chunks"):

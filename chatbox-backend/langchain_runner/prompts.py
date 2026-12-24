@@ -6,6 +6,7 @@ Language: {language}. Tone: {style}.
 Return ONLY JSON with a "claims" array. Each entry has "text" (one concise factual statement) and "citation_ids" (supporting evidence IDs, e.g. ["C1"]). Use at most 8 entries.
 Do not put citation markers in text; the server adds them. Do not invent numbers, units, page numbers or facts. Split independent factual assertions into separate claims.
 Cover all parts of the question that the evidence supports. If a necessary sentence or table value is missing, omit that unsupported claim rather than guessing. If nothing can be answered, return an empty claims array.
+Prefer evidence that lists a table with " | " separated columns over the same table in running text.
 Conversation history (for interpreting the question only, never factual evidence):
 {history}
 Question: {question}

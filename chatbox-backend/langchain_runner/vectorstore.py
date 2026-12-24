@@ -9,6 +9,7 @@ from pathlib import Path
 from langchain_core.documents import Document
 from pypdf import PdfReader
 from .chunking import CHUNKING_VERSION, sentence_span, split_page
+from .tables import extract_tables
 
 PERSIST_DIRECTORY = os.getenv("DATA_DIR", "./chroma_db")
 MAX_PAGES = 100
@@ -64,25 +65,29 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         raise ValueError(f"PDF must have at most {MAX_PAGES} pages.")
     texts, metadata, ids = [], [], []
 
-    def add_chunk(chunk, page_number, paragraph):
+    def add_chunk(chunk, page_number, paragraph, kind):
         index = len(texts)
         texts.append(chunk)
         # 会话前缀避免不同会话上传相同内容时覆盖彼此的向量记录。
         ids.append(f"{session_id}:{document_id}:{index}")
         metadata.append({"session_id": session_id, "document_id": document_id,
                          "source": filename, "page": page_number,
-                         "paragraph": paragraph, "chunk_order": index,
+                         "paragraph": paragraph, "chunk_order": index, "kind": kind,
                          "chunking_version": CHUNKING_VERSION})
 
     for page_number, page in enumerate(reader.pages, 1):
         text = page.extract_text() or ""
         for paragraph, content in enumerate(re.split(r"\n\s*\n", text), 1):
             for chunk in split_page(content):
-                add_chunk(chunk, page_number, paragraph)
+                add_chunk(chunk, page_number, paragraph, "text")
                 if len(texts) > MAX_CHUNKS:
                     raise ValueError(f"PDF exceeds the demo limit of {MAX_CHUNKS} text chunks.")
     if not texts:
         raise ValueError("No readable text found. Scanned PDFs require OCR and are not supported yet.")
+    # 表格另存为保留行列的独立块；正文块不变。它们是补充内容，达到上限时不因此拒绝整份文档。
+    table_chunks = [(chunk, page) for page, chunks in extract_tables(file_bytes).items() for chunk in chunks]
+    for chunk, page_number in table_chunks[:MAX_CHUNKS - len(texts)]:
+        add_chunk(chunk, page_number, 0, "table")
     store = get_store()
     try:
         store.add_texts(texts=texts, metadatas=metadata, ids=ids)
@@ -134,8 +139,11 @@ def expand_context(anchors, session_id, document_ids=None):
     """同一会话、文档和页内补充相邻块；从不将不同页合并为单一页码引用。"""
     from .retrieval import identity
     scoped = session_docs(session_id, document_ids)
+    tables = [doc for doc in scoped if doc.metadata.get("kind") == "table"]
     pages = {}
     for doc in scoped:
+        if doc.metadata.get("kind") == "table":
+            continue
         key = (doc.metadata["document_id"], doc.metadata["page"])
         pages.setdefault(key, []).append(doc)
     for docs in pages.values():
@@ -143,6 +151,15 @@ def expand_context(anchors, session_id, document_ids=None):
     windows, total = [], 0
     covered = set()
     for anchor in anchors:
+        if anchor.metadata.get("kind") == "table":
+            # 表格块自带表题和表头，不与正文相邻块拼接；仍须属于当前会话和文档范围。
+            stored = next((doc for doc in tables if identity(doc) == identity(anchor)), None)
+            if stored and identity(stored) not in covered and total + len(stored.page_content) <= MAX_EVIDENCE_CHARS:
+                windows.append(Document(page_content=stored.page_content, metadata={**stored.metadata,
+                    "chunk_orders": [stored.metadata["chunk_order"]]}))
+                covered.add(identity(stored))
+                total += len(stored.page_content)
+            continue
         key = (anchor.metadata["document_id"], anchor.metadata["page"])
         page_docs = pages.get(key, [])
         position = next((index for index, doc in enumerate(page_docs)

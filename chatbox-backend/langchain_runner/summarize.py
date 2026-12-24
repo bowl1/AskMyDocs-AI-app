@@ -21,7 +21,8 @@ def summarize_docs(docs, language, style):
 
 
 def summarize_all_docs(language, style, session_id, document_ids=None):
-    docs = session_docs(session_id, document_ids)
+    # 表格块重复了正文已有的内容，摘要只覆盖正文块，避免占用预算和重复概括。
+    docs = [doc for doc in session_docs(session_id, document_ids) if doc.metadata.get("kind") != "table"]
     # 超出公开演示预算时明确拒绝；不能静默截断后仍声称覆盖全文。
     if len(docs) > 80:
         raise ValueError("Summary demo limit is 80 chunks. Select a smaller document or fewer documents.")
