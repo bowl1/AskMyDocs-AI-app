@@ -38,7 +38,7 @@ export const CustomSelect = ({
   onChange,
   className,
 }: CustomSelectProps) => (
-  <div className="flex items-center gap-3">
+  <div className="flex items-center gap-2">
     <label className="heading-caveat text-lg font-semibold text-slate-800 whitespace-nowrap">
       {label}
     </label>
@@ -49,7 +49,7 @@ export const CustomSelect = ({
         onChange(selected);
       }}
     >
-      <SelectTrigger className={cn("w-full", className)}>
+      <SelectTrigger aria-label={label} className={cn("w-full", className)}>
         <SelectValue placeholder="Select" />
       </SelectTrigger>
       <SelectContent>

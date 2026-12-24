@@ -1,37 +1,44 @@
-import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { type Source } from "../api";
 
 type ResponseSectionProps = {
+  question: string;
   response: string;
   copied: boolean;
   onCopy: () => void;
   sources: Source[];
+  onOpenSource: (id: string) => void;
 };
 
 export default function ResponseSection({
+  question,
   response,
   copied,
   onCopy,
   sources,
+  onOpenSource,
 }: ResponseSectionProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const selected = sources.find((source) => source.id === selectedId);
-  useEffect(() => {
-    if (selected) panel.current?.focus({ preventScroll: true });
-  }, [selected]);
   if (!response) return null;
   return (
-    <section className="space-y-3" aria-label="Answer and sources">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-slate-800">Answer</h2>
-        <Button variant="ghost" size="sm" onClick={onCopy}>
+    <section
+      aria-label="Answer"
+      className="rounded-xl border border-blue-200 bg-blue-50/50 p-5"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="min-w-0 break-words text-lg font-bold leading-snug text-slate-900">
+          {question}
+        </h2>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onCopy}
+          className="shrink-0"
+        >
           {copied ? "Copied!" : "Copy"}
         </Button>
       </div>
       <div
-        className="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-4 text-base leading-relaxed text-slate-900"
+        className="mt-3 max-w-[70ch] whitespace-pre-line break-words text-base leading-[1.75] text-slate-900"
         data-testid="main-reply"
       >
         {response.split(/(\[C\d+\])/g).map((part, index) => {
@@ -40,55 +47,17 @@ export default function ResponseSection({
             <button
               key={index}
               type="button"
-              className="mx-1 rounded bg-blue-100 px-1 text-blue-800 underline focus:outline-2"
+              className="mx-0.5 rounded-md bg-blue-600 px-1.5 text-sm font-semibold leading-6 text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               aria-label={`Open source ${id}`}
-              onClick={() => setSelectedId(id)}
+              onClick={() => onOpenSource(id)}
             >
-              {part}
+              {id}
             </button>
           ) : (
             <span key={index}>{part}</span>
           );
         })}
       </div>
-      {!!sources.length && (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
-          <h3 className="font-semibold">
-            Sources · click a citation to inspect the passage
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {sources.map((source) => (
-              <button
-                key={source.id}
-                type="button"
-                aria-pressed={selectedId === source.id}
-                className="rounded border border-blue-200 px-3 py-2 text-left hover:bg-blue-50 aria-pressed:bg-blue-100"
-                onClick={() =>
-                  setSelectedId(selectedId === source.id ? null : source.id)
-                }
-              >
-                [{source.id}] {source.source} · page {source.page}
-              </button>
-            ))}
-          </div>
-          {selected && (
-            <div
-              ref={panel}
-              role="region"
-              tabIndex={-1}
-              aria-label={`Source ${selected.id} passage`}
-              className="rounded-lg bg-blue-50 p-3 focus:outline-2 focus:outline-blue-400"
-            >
-              <p className="mb-2 font-semibold">
-                {selected.source} · page {selected.page}
-              </p>
-              <blockquote className="max-h-80 overflow-y-auto whitespace-pre-wrap border-l-2 border-blue-300 pl-3">
-                {selected.text}
-              </blockquote>
-            </div>
-          )}
-        </div>
-      )}
     </section>
   );
 }

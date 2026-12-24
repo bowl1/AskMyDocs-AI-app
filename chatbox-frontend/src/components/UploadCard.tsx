@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { X } from "lucide-react";
 import { Button } from "./ui/button";
 
 type UploadCardProps = {
@@ -6,7 +7,7 @@ type UploadCardProps = {
   pdfFile: File | null;
   onFileChange: (file: File | null) => void;
   onUpload: () => void;
-  uploading: boolean;
+  disabled: boolean;
   uploadMsg: string;
   onRemove: () => void;
 };
@@ -16,7 +17,7 @@ const UploadCard = ({
   pdfFile,
   onFileChange,
   onUpload,
-  uploading,
+  disabled,
   uploadMsg,
   onRemove,
 }: UploadCardProps) => {
@@ -28,7 +29,7 @@ const UploadCard = ({
 
   // 这里只做选择器级格式预检，真实文件签名与容量由 API 和后端继续校验。
   const handleFile = (file: File | null) => {
-    if (!file || uploading) return;
+    if (!file || disabled) return;
     setFileError("");
     if (file.size > 10 * 1024 * 1024) {
       setFileError("Choose a PDF smaller than 10 MB.");
@@ -54,11 +55,11 @@ const UploadCard = ({
 
   return (
     <div
-      className={`rounded-2xl border border-dashed ${
+      className={`rounded-2xl border border-dashed p-4 shadow-inner transition ${
         isDragOver
           ? "border-blue-400 bg-blue-50"
           : "border-blue-200 bg-white/70"
-      } p-4 shadow-inner transition`}
+      }`}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragOver(true);
@@ -69,46 +70,33 @@ const UploadCard = ({
       }}
       onDrop={handleDrop}
     >
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white shadow">
-            📄
+      <p className="text-sm font-semibold text-slate-800">Drop a PDF here</p>
+      <p className="mt-0.5 text-[13px] text-slate-600">
+        Up to 10 MB and 100 pages
+      </p>
+      {pdfFile && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-blue-50 py-1 pl-3 pr-1 text-[13px] font-semibold text-blue-800">
+          <span title={pdfFile.name} className="min-w-0 flex-1 truncate">
+            {pdfFile.name}
           </span>
-          <div className="flex flex-col">
-            <span>Upload a PDF to ground answers</span>
-            <span className="text-xs font-normal text-slate-500">
-              Drag & drop or choose a PDF. The more relevant the PDF, the better
-              the answer.
-            </span>
-          </div>
+          <button
+            type="button"
+            // 取消本地文件选择，不触发已入库文档删除。
+            disabled={disabled}
+            onClick={() => {
+              onRemove();
+              if (fileInputRef.current) fileInputRef.current.value = "";
+            }}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded hover:bg-blue-100 disabled:opacity-50"
+            aria-label="Remove PDF"
+          >
+            <X aria-hidden className="h-4 w-4" />
+          </button>
         </div>
-        {pdfFile && (
-          <div className="inline-flex items-center gap-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 shadow-sm">
-            <span
-              title={pdfFile.name}
-              className="max-w-[18rem] truncate rounded-md bg-blue-100 px-2 py-1"
-            >
-              {pdfFile.name}
-            </span>
-            <button
-              type="button"
-              // 取消本地文件选择，不触发已入库文档删除。
-              disabled={uploading}
-              onClick={() => {
-                onRemove();
-                if (fileInputRef.current) fileInputRef.current.value = "";
-              }}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[12px] font-bold text-slate-600 shadow hover:bg-slate-100"
-              aria-label="Remove PDF"
-            >
-              ×
-            </button>
-          </div>
-        )}
-      </div>
+      )}
       <input
         ref={fileInputRef}
-        disabled={uploading}
+        disabled={disabled}
         aria-label="PDF file"
         type="file"
         accept="application/pdf"
@@ -118,39 +106,46 @@ const UploadCard = ({
         }}
         className="hidden"
       />
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Button
           onClick={triggerFileSelect}
-          disabled={uploading}
-          variant="secondary"
+          disabled={disabled}
+          variant={pdfFile ? "outline" : "secondary"}
           size="sm"
         >
           Choose file
         </Button>
-        <Button onClick={onUpload} disabled={uploading || !pdfFile} size="sm">
-          {uploading ? "Uploading & Indexing..." : "Upload & Index"}
-        </Button>
-        {fileError && <p role="alert">{fileError}</p>}
-        {progress !== null && (
-          <div role="status">
-            {progress < 100
-              ? `Uploading: ${progress}%`
-              : "Upload received. Reading and indexing PDF…"}
-            {progress < 100 && (
-              <progress
-                aria-label="Upload progress"
-                value={progress}
-                max={100}
-              />
-            )}
-          </div>
-        )}
-        {uploadMsg && (
-          <div className="max-w-full break-words text-xs text-slate-600">
-            {uploadMsg}
-          </div>
+        {pdfFile && (
+          <Button onClick={onUpload} disabled={disabled} size="sm">
+            {progress !== null ? "Uploading & Indexing..." : "Upload & Index"}
+          </Button>
         )}
       </div>
+      {fileError && (
+        <p role="alert" className="mt-3 text-sm font-semibold text-red-700">
+          {fileError}
+        </p>
+      )}
+      {progress !== null && (
+        <div role="status" className="mt-3 text-[13px] text-slate-700">
+          {progress < 100
+            ? `Uploading: ${progress}%`
+            : "Upload received. Reading and indexing PDF…"}
+          {progress < 100 && (
+            <progress
+              aria-label="Upload progress"
+              className="mt-2 block h-1.5 w-full accent-blue-600"
+              value={progress}
+              max={100}
+            />
+          )}
+        </div>
+      )}
+      {uploadMsg && (
+        <p className="mt-3 break-words text-[13px] text-slate-600">
+          {uploadMsg}
+        </p>
+      )}
     </div>
   );
 };
