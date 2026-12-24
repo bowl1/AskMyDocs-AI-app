@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   toneOptions,
   languageOptions,
@@ -8,7 +8,9 @@ import { Button } from "./components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 import { Textarea } from "./components/ui/textarea";
 import {
-  writeDraft,
+  streamAnswer,
+  getSamplePdf,
+  type StreamEvent,
   uploadPdf,
   deleteDocument,
   listDocuments,
@@ -16,13 +18,41 @@ import {
   type StoredDocument,
   type ConversationMessage,
   type Source,
-  summarizeDocs,
 } from "./api";
 import UploadCard from "./components/UploadCard";
 import ResponseSection from "./components/ResponseSection";
 import HistoryCard from "./components/HistoryCard";
 
 const Home = () => {
+  const controller = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState("");
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const onEvent = (event: StreamEvent) => {
+    if (event.kind === "claim") {
+      setResponse((previous) =>
+        previous ? `${previous}\n\n${event.data.text}` : event.data.text,
+      );
+      setSources((previous) => [
+        ...previous,
+        ...event.data.sources.filter(
+          (source) => !previous.some((item) => item.id === source.id),
+        ),
+      ]);
+    } else {
+      const messages: Record<string, string> = {
+        understanding: "Understanding your question…",
+        searching: "Finding relevant passages…",
+        drafting: "Preparing an answer…",
+        checking: "Checking the answer against the PDF…",
+        searching_more: "Looking for missing information…",
+        summarizing: "Reading document sections…",
+        combining: "Combining section summaries…",
+      };
+      setStatus(
+        `${messages[event.data.phase] || "Working…"}${event.data.total ? ` ${event.data.current}/${event.data.total}` : ""}`,
+      );
+    }
+  };
   const [intent, setIntent] = useState<string>("");
   const [style, setStyle] = useState<string>("Formal");
   const [language, setLanguage] = useState<string>("English");
@@ -36,7 +66,19 @@ const Home = () => {
   // 历史仅在当前浏览器恢复；匿名令牌由 API 模块独立保存。
   const [history, setHistory] = useState<ConversationMessage[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem("askmydocs-history") || "[]");
+      const saved = JSON.parse(
+        localStorage.getItem("askmydocs-history") || "[]",
+      );
+      return Array.isArray(saved)
+        ? saved
+            .filter(
+              (item) =>
+                item &&
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string",
+            )
+            .slice(-50)
+        : [];
     } catch {
       return [];
     }
@@ -72,11 +114,15 @@ const Home = () => {
     refreshDocuments().catch(reportError);
   }, []);
   useEffect(() => {
-    localStorage.setItem(
-      "askmydocs-history",
-      // 本地显示最多保留 50 条；发给后端时还会缩减为最近 12 条。
-      JSON.stringify(history.slice(-50)),
-    );
+    try {
+      localStorage.setItem(
+        "askmydocs-history",
+        // 本地显示最多保留 50 条；发给后端时还会缩减为最近 12 条。
+        JSON.stringify(history.slice(-50)),
+      );
+    } catch {
+      /* Storage may be disabled or full; the current conversation still works. */
+    }
   }, [history]);
   // 开启新对话只清空消息和答案，不删除该匿名会话上传的文档。
   const resetConversation = () => {
@@ -99,80 +145,83 @@ const Home = () => {
     }
   };
 
-  const handleSubmit = async () => {
-    if (!intent.trim()) return;
-    setLoading(true);
+  // Abort closes the stream; the backend checks cancellation between provider calls.
+  const runAnswer = async (summary: boolean) => {
+    if (busy || (!summary && !intent.trim())) return;
+    const question = intent;
+    const active = new AbortController();
+    controller.current = active;
+    (summary ? setSummarizing : setLoading)(true);
     setErrorMessage("");
     setResponse("");
     setSources([]);
-
+    setStatus("Starting…");
     try {
-      const result = await writeDraft({
-        intent,
-        style,
-        language,
-        history,
-        document_ids: selectedIds,
-      });
+      const result = await streamAnswer(
+        summary ? "/summarize/stream" : "/write/stream",
+        {
+          intent: question,
+          style,
+          language,
+          history,
+          document_ids: selectedIds,
+        },
+        onEvent,
+        active.signal,
+      );
+      active.signal.throwIfAborted();
       setResponse(result.reply);
       setSources(result.sources || []);
-      setHistory((prev) => [
-        ...prev,
-        { role: "user", content: intent },
-        { role: "assistant", content: result.reply },
-      ]);
-    } catch (error: any) {
-      console.error("Error in handleSubmit:", error);
-      reportError(error);
-      setResponse("");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSummarize = async () => {
-    setSummarizing(true);
-    setErrorMessage("");
-    setResponse("");
-    setSources([]);
-    try {
-      const result = await summarizeDocs({
-        style,
-        language,
-        document_ids: selectedIds,
-      });
-      setResponse(
-        `${result.reply}\n\nCoverage: all ${result.covered_chunks} selected text chunks.`,
+      setStatus(
+        summary
+          ? `Summary complete: ${result.covered_chunks} document sections covered.`
+          : "Answer complete.",
       );
-      setHistory((prev) => [
-        ...prev,
-        { role: "user", content: "Summarize PDFs" },
+      setHistory((previous) => [
+        ...previous,
+        { role: "user", content: summary ? "Summarize PDFs" : question },
         { role: "assistant", content: result.reply },
       ]);
-    } catch (error: any) {
-      console.error("Summarize failed:", error);
-      reportError(error);
-      setResponse("");
+    } catch (error: unknown) {
+      if (active.signal.aborted)
+        setStatus(
+          "Stopped. Any checked passages already received remain visible.",
+        );
+      else {
+        reportError(error);
+        setStatus("");
+      }
     } finally {
+      controller.current = null;
+      setLoading(false);
       setSummarizing(false);
     }
   };
-  const handleCopy = () => {
+  const handleSubmit = () => runAnswer(false);
+  const handleSummarize = () => runAnswer(true);
+  const handleCopy = async () => {
     if (!response) return;
-    navigator.clipboard.writeText(response);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(response);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setErrorMessage(
+        "Could not copy. Select the answer text and copy it manually.",
+      );
+    }
   };
 
-  const handleUpload = async () => {
-    if (!pdfFile) {
+  const handleUpload = async (file = pdfFile) => {
+    if (!file) {
       alert("Please choose one PDF first.");
       return;
     }
     setUploading(true);
     setUploadMsg("");
+    setUploadPercent(0);
     try {
-      const res = await uploadPdf(pdfFile);
+      const res = await uploadPdf(file, setUploadPercent);
       setUploadMsg(
         `${res.duplicate ? "Already indexed" : "Upload complete"}: ${res.name}`,
       );
@@ -181,6 +230,19 @@ const Home = () => {
     } catch (error: any) {
       console.error("Upload failed:", error);
       setUploadMsg(`Upload failed: ${error.message}`);
+      reportError(error);
+    } finally {
+      setUploading(false);
+      setUploadPercent(null);
+    }
+  };
+  const trySample = async () => {
+    setUploading(true);
+    try {
+      const file = await getSamplePdf();
+      setPdfFile(file);
+      await handleUpload(file);
+    } catch (error) {
       reportError(error);
     } finally {
       setUploading(false);
@@ -214,12 +276,29 @@ const Home = () => {
             <UploadCard
               pdfFile={pdfFile}
               onFileChange={setPdfFile}
-              onUpload={handleUpload}
+              onUpload={() => handleUpload()}
+              progress={uploadPercent}
               uploading={busy}
               uploadMsg={uploadMsg}
               onRemove={removeFile}
             />
 
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={busy} onClick={trySample}>
+                Try sample PDF
+              </Button>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  setIntent(
+                    "Under Article 12(3), when should a controller respond to a rights request?",
+                  )
+                }
+              >
+                Try a sample question
+              </Button>
+            </div>
             <div className="space-y-2 text-sm">
               <p>
                 Question and summary scope:{" "}
@@ -270,6 +349,8 @@ const Home = () => {
               )}
             </div>
             <Textarea
+              aria-label="Question"
+              disabled={busy}
               rows={5}
               placeholder="Ask a question about your PDF"
               value={intent}
@@ -325,6 +406,21 @@ const Home = () => {
               </Button>
             </div>
 
+            {(loading || summarizing) && (
+              <Button
+                variant="outline"
+                onClick={() => controller.current?.abort()}
+              >
+                Stop
+              </Button>
+            )}
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-sm text-slate-600"
+            >
+              {status}
+            </p>
             <ResponseSection
               response={response}
               copied={copied}

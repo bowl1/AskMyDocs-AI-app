@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Button } from "./ui/button";
 
 type UploadCardProps = {
+  progress: number | null;
   pdfFile: File | null;
   onFileChange: (file: File | null) => void;
   onUpload: () => void;
@@ -11,6 +12,7 @@ type UploadCardProps = {
 };
 
 const UploadCard = ({
+  progress,
   pdfFile,
   onFileChange,
   onUpload,
@@ -19,13 +21,19 @@ const UploadCard = ({
   onRemove,
 }: UploadCardProps) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [fileError, setFileError] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
 
   const triggerFileSelect = () => fileInputRef.current?.click();
 
   // 这里只做选择器级格式预检，真实文件签名与容量由 API 和后端继续校验。
   const handleFile = (file: File | null) => {
-    if (!file) return;
+    if (!file || uploading) return;
+    setFileError("");
+    if (file.size > 10 * 1024 * 1024) {
+      setFileError("Choose a PDF smaller than 10 MB.");
+      return;
+    }
     if (
       file.type === "application/pdf" ||
       file.name.toLowerCase().endsWith(".pdf")
@@ -33,6 +41,7 @@ const UploadCard = ({
       onFileChange(file);
     } else {
       onFileChange(null);
+      setFileError("Choose a PDF file.");
     }
   };
 
@@ -75,13 +84,20 @@ const UploadCard = ({
         </div>
         {pdfFile && (
           <div className="inline-flex items-center gap-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 shadow-sm">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-blue-100">
-              {pdfFile.name.slice(0, 2).toUpperCase()}
+            <span
+              title={pdfFile.name}
+              className="max-w-[18rem] truncate rounded-md bg-blue-100 px-2 py-1"
+            >
+              {pdfFile.name}
             </span>
             <button
               type="button"
               // 取消本地文件选择，不触发已入库文档删除。
-              onClick={onRemove}
+              disabled={uploading}
+              onClick={() => {
+                onRemove();
+                if (fileInputRef.current) fileInputRef.current.value = "";
+              }}
               className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[12px] font-bold text-slate-600 shadow hover:bg-slate-100"
               aria-label="Remove PDF"
             >
@@ -92,6 +108,8 @@ const UploadCard = ({
       </div>
       <input
         ref={fileInputRef}
+        disabled={uploading}
+        aria-label="PDF file"
         type="file"
         accept="application/pdf"
         onChange={(e) => {
@@ -112,6 +130,21 @@ const UploadCard = ({
         <Button onClick={onUpload} disabled={uploading || !pdfFile} size="sm">
           {uploading ? "Uploading & Indexing..." : "Upload & Index"}
         </Button>
+        {fileError && <p role="alert">{fileError}</p>}
+        {progress !== null && (
+          <div role="status">
+            {progress < 100
+              ? `Uploading: ${progress}%`
+              : "Upload received. Reading and indexing PDF…"}
+            {progress < 100 && (
+              <progress
+                aria-label="Upload progress"
+                value={progress}
+                max={100}
+              />
+            )}
+          </div>
+        )}
         {uploadMsg && (
           <div className="max-w-full break-words text-xs text-slate-600">
             {uploadMsg}

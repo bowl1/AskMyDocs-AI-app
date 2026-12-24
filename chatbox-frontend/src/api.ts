@@ -66,44 +66,168 @@ export const listDocuments = () =>
   request<{ documents: StoredDocument[] }>("/documents");
 export const deleteDocument = (id: string) =>
   request("/documents/" + encodeURIComponent(id), { method: "DELETE" });
-export function writeDraft(params: {
-  intent: string;
-  style: string;
-  language: string;
-  history: ConversationMessage[];
-  document_ids: string[];
-}) {
-  return request<{ reply: string; sources: Source[] }>("/write", {
+export type AnswerResult = {
+  reply: string;
+  sources: Source[];
+  covered_chunks?: number;
+};
+export type Progress = { phase: string; current?: number; total?: number };
+export type StreamEvent =
+  | { kind: "status"; data: Progress }
+  | { kind: "claim"; data: { text: string; sources: Source[] } };
+
+async function checkResponse(res: Response): Promise<void> {
+  if (res.status === 401) {
+    localStorage.removeItem(SESSION_KEY);
+    throw new SessionExpiredError(
+      "Your session expired. Reload to start a new session.",
+    );
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : `Request failed (${res.status})`,
+    );
+  }
+}
+
+// SSE 帧可能跨越多个网络包和 UTF-8 字符，不能按每次 read 的结果直接解析 JSON。
+export async function streamAnswer(
+  path: "/write/stream" | "/summarize/stream",
+  params: {
+    intent?: string;
+    style: string;
+    language: string;
+    history?: ConversationMessage[];
+    document_ids: string[];
+  },
+  onEvent: (event: StreamEvent) => void,
+  signal: AbortSignal,
+): Promise<AnswerResult> {
+  const token = await getToken();
+  signal.throwIfAborted();
+  const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    signal,
+    headers: { "Content-Type": "application/json", "X-Session-Token": token },
     body: JSON.stringify({
       ...params,
-      // 与后端约束保持一致，控制历史消息数量及单条内容大小。
       history: params.history
-        .slice(-12)
+        ?.slice(-12)
         .map((m) => ({ ...m, content: m.content.slice(0, 8000) })),
     }),
   });
+  await checkResponse(res);
+  if (!res.body) throw new Error("Streaming is unavailable in this browser.");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      buffer = buffer.replace(/\r\n/g, "\n");
+      if (buffer.length > 1_000_000)
+        throw new Error("The response was too large.");
+      let boundary: number;
+      while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+        const frame = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        const lines = frame.split("\n");
+        const kind = lines
+          .find((line) => line.startsWith("event:"))
+          ?.slice(6)
+          .trim();
+        const data = lines
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trimStart())
+          .join("\n");
+        if (!data) continue;
+        const payload = JSON.parse(data);
+        if (kind === "error")
+          throw new Error(payload.message || "The operation could not finish.");
+        if (kind === "done") return payload as AnswerResult;
+        if (kind === "status" || kind === "claim")
+          onEvent({ kind, data: payload } as StreamEvent);
+      }
+      if (done)
+        throw new Error(
+          "The connection closed before the answer finished. Please try again.",
+        );
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
-export function uploadPdf(file: File) {
-  // 客户端预检提供即时反馈；服务端仍独立校验大小和 PDF 格式。
+
+export async function getSamplePdf(): Promise<File> {
+  const res = await fetch(`${API_BASE}/samples/gdpr.pdf`);
+  if (!res.ok) throw new Error("The sample PDF is unavailable.");
+  return new File([await res.blob()], "gdpr-rights-sample.pdf", {
+    type: "application/pdf",
+  });
+}
+
+export async function uploadPdf(
+  file: File,
+  onProgress?: (percent: number) => void,
+) {
   if (file.size > 10 * 1024 * 1024)
-    return Promise.reject(new Error("Maximum PDF size is 10 MB."));
-  const body = new FormData();
-  body.append("file", file);
-  return request<StoredDocument & { duplicate: boolean }>("/upload_pdf", {
-    method: "POST",
-    body,
-  });
-}
-export function summarizeDocs(params: {
-  style: string;
-  language: string;
-  document_ids: string[];
-}) {
-  return request<{ reply: string; covered_chunks: number }>("/summarize", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
+    throw new Error("Maximum PDF size is 10 MB.");
+  const token = await getToken();
+  return new Promise<StoredDocument & { duplicate: boolean }>(
+    (resolve, reject) => {
+      const body = new FormData();
+      body.append("file", file);
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${API_BASE}/upload_pdf`);
+      xhr.setRequestHeader("X-Session-Token", token);
+      xhr.timeout = 300_000;
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable)
+          onProgress?.(Math.round((event.loaded / event.total) * 100));
+      };
+      xhr.onerror = () =>
+        reject(
+          new Error(
+            "Upload connection failed. Check your connection and try again.",
+          ),
+        );
+      xhr.ontimeout = () =>
+        reject(
+          new Error(
+            "Upload took too long. The server may still finish indexing; refresh the document list before retrying.",
+          ),
+        );
+      xhr.onload = () => {
+        let result;
+        try {
+          result = JSON.parse(xhr.responseText);
+        } catch {
+          reject(new Error("The upload returned an invalid response."));
+          return;
+        }
+        if (xhr.status === 401) {
+          localStorage.removeItem(SESSION_KEY);
+          reject(
+            new SessionExpiredError(
+              "Your session expired. Reload to start a new session.",
+            ),
+          );
+        } else if (xhr.status < 200 || xhr.status >= 300) {
+          reject(
+            new Error(
+              typeof result.detail === "string"
+                ? result.detail
+                : "Upload could not finish.",
+            ),
+          );
+        } else resolve(result);
+      };
+      xhr.send(body);
+    },
+  );
 }
