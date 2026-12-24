@@ -441,7 +441,7 @@ const Home = () => {
                   disabled={busy}
                   onClick={() =>
                     setIntent(
-                      "Under Article 12(3), when should a controller respond to a rights request?",
+                      "What are the rights to rectification, erasure and data portability, and how quickly must a controller respond to a request?",
                     )
                   }
                 >

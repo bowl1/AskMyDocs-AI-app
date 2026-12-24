@@ -16,7 +16,7 @@
 
 现场演示可打开应用后点击 **Try sample PDF**，再点 **Try a sample question**。推荐问题：
 
-- Under Article 12(3), when should a controller respond to a rights request?
+- What are the rights to rectification, erasure and data portability, and how quickly must a controller respond to a request?
 - What format does Article 20 require for data portability?
 - What is the weather tomorrow?（展示文档之外的问题如何拒答）
 
