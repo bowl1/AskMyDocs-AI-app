@@ -25,14 +25,26 @@ import ResponseSection from "./components/ResponseSection";
 import { PipelineIntro, PipelineProgress } from "./components/AnswerPipeline";
 import EvidencePanel from "./components/EvidencePanel";
 import HistoryCard from "./components/HistoryCard";
+import {
+  type Exchange,
+  loadHistory,
+  saveHistory,
+  toExchanges,
+} from "./history";
 
 const Home = () => {
   const controller = useRef<AbortController | null>(null);
+  // Reopen the latest answer after a reload.
+  const [restored] = useState(() => toExchanges(loadHistory()).at(-1));
+  // Which exchange is on screen; null while a new answer is being written.
+  const [shown, setShown] = useState<number | null>(restored?.index ?? null);
   const [status, setStatus] = useState("");
   const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   // Drives the pipeline steps; only real backend events advance it.
-  const [phase, setPhase] = useState("");
-  const [checkedClaims, setCheckedClaims] = useState(0);
+  const [phase, setPhase] = useState(restored ? "done" : "");
+  const [checkedClaims, setCheckedClaims] = useState(
+    restored?.answer.checkedClaims ?? 0,
+  );
   const onEvent = (event: StreamEvent) => {
     if (event.kind === "claim") {
       setCheckedClaims((count) => count + 1);
@@ -41,7 +53,7 @@ const Home = () => {
       );
       // A later claim may cite a known source; keep the passage, add its quotes.
       setSources((previous) => {
-        const merged = [...previous];
+        const merged = [...(previous ?? [])];
         for (const source of event.data.sources) {
           const at = merged.findIndex((item) => item.id === source.id);
           if (at < 0) merged.push(source);
@@ -72,36 +84,23 @@ const Home = () => {
   const [intent, setIntent] = useState<string>("");
   const [style, setStyle] = useState<string>("Formal");
   const [language, setLanguage] = useState<string>("English");
-  const [response, setResponse] = useState<string>("");
+  const [response, setResponse] = useState<string>(
+    restored?.answer.content ?? "",
+  );
   const [loading, setLoading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
-  const [sources, setSources] = useState<Source[]>([]);
+  // Undefined when an older saved answer has no stored passages.
+  const [sources, setSources] = useState<Source[] | undefined>(
+    restored ? restored.answer.sources : [],
+  );
   const [selectedSource, setSelectedSource] = useState<SourceSelection | null>(
     null,
   );
-  const [asked, setAsked] = useState("");
+  const [asked, setAsked] = useState(restored?.question ?? "");
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMsg, setUploadMsg] = useState<string>("");
   // 历史仅在当前浏览器恢复；匿名令牌由 API 模块独立保存。
-  const [history, setHistory] = useState<ConversationMessage[]>(() => {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("askmydocs-history") || "[]",
-      );
-      return Array.isArray(saved)
-        ? saved
-            .filter(
-              (item) =>
-                item &&
-                ["user", "assistant"].includes(item.role) &&
-                typeof item.content === "string",
-            )
-            .slice(-50)
-        : [];
-    } catch {
-      return [];
-    }
-  });
+  const [history, setHistory] = useState<ConversationMessage[]>(loadHistory);
   const [documents, setDocuments] = useState<StoredDocument[]>([]);
   // 空选择表示当前会话全部文档，非空时限制问答和摘要范围。
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -132,17 +131,7 @@ const Home = () => {
   useEffect(() => {
     refreshDocuments().catch(reportError);
   }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "askmydocs-history",
-        // 本地显示最多保留 50 条；发给后端时还会缩减为最近 12 条。
-        JSON.stringify(history.slice(-50)),
-      );
-    } catch {
-      /* Storage may be disabled or full; the current conversation still works. */
-    }
-  }, [history]);
+  useEffect(() => saveHistory(history), [history]);
   // 开启新对话只清空消息和答案，不删除该匿名会话上传的文档。
   const resetConversation = () => {
     setHistory([]);
@@ -151,6 +140,7 @@ const Home = () => {
     setErrorMessage("");
     setStatus("");
     setPhase("");
+    setShown(null);
   };
   const removeDocument = async (id: string) => {
     setUploading(true);
@@ -171,6 +161,7 @@ const Home = () => {
     if (busy || (!summary && !intent.trim())) return;
     const question = intent;
     const active = new AbortController();
+    let claims = 0;
     controller.current = active;
     (summary ? setSummarizing : setLoading)(true);
     setErrorMessage("");
@@ -180,6 +171,7 @@ const Home = () => {
     setSelectedSource(null);
     setPhase("");
     setCheckedClaims(0);
+    setShown(null);
     setAsked(summary ? "Summarize PDFs" : question);
     setStatus("Starting…");
     try {
@@ -192,7 +184,10 @@ const Home = () => {
           history,
           document_ids: selectedIds,
         },
-        onEvent,
+        (event) => {
+          if (event.kind === "claim") claims += 1;
+          onEvent(event);
+        },
         active.signal,
       );
       active.signal.throwIfAborted();
@@ -206,10 +201,16 @@ const Home = () => {
           ? `Summary complete: ${result.covered_chunks} document sections covered.`
           : "Answer complete.",
       );
-      setHistory((previous) => [
-        ...previous,
+      setShown(history.length);
+      setHistory([
+        ...history,
         { role: "user", content: summary ? "Summarize PDFs" : question },
-        { role: "assistant", content: result.reply },
+        {
+          role: "assistant",
+          content: result.reply,
+          sources: result.sources || [],
+          checkedClaims: claims,
+        },
       ]);
     } catch (error: unknown) {
       setPhase("");
@@ -276,8 +277,21 @@ const Home = () => {
   };
 
   const answering = loading || summarizing;
-  const latestShown =
-    !!response && history[history.length - 1]?.content === response;
+  const openExchange = ({ index, question, answer }: Exchange) => {
+    setShown(index);
+    setAsked(question);
+    setResponse(answer.content);
+    setSources(answer.sources);
+    setCheckedClaims(answer.checkedClaims ?? 0);
+    setSelectedSource(null);
+    setPhase("done");
+    setStatus("");
+    setErrorMessage("");
+    window.scrollTo({ top: 0 });
+  };
+  const otherExchanges = toExchanges(history)
+    .filter((exchange) => exchange.index !== shown)
+    .reverse();
   const showSources = answering || !!response;
   // The welcome screen gives way as soon as there is a conversation.
   const welcome = !showSources && !history.length;
@@ -502,15 +516,16 @@ const Home = () => {
           >
             <div
               className={
-                status
+                status || (phase === "done" && sources?.length)
                   ? "flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
                   : "sr-only"
               }
             >
               <PipelineProgress
-                phase={phase}
+                // Only cited answers went through the claim check.
+                phase={phase === "done" && !sources?.length ? "" : phase}
                 checkedClaims={checkedClaims}
-                citedPassages={sources.length}
+                citedPassages={sources?.length ?? 0}
               />
               <p
                 role="status"
@@ -521,20 +536,24 @@ const Home = () => {
               </p>
             </div>
             {!!response && (
-              <div className={status ? "mt-6" : ""}>
+              <div className={status || sources?.length ? "mt-6" : ""}>
                 <ResponseSection
                   question={asked}
                   response={response}
                   copied={copied}
                   onCopy={handleCopy}
-                  sources={sources}
+                  sources={sources ?? []}
                   selected={selectedSource}
                   onOpenSource={setSelectedSource}
                 />
               </div>
             )}
           </div>
-          <HistoryCard history={history} hideLatest={latestShown} />
+          <HistoryCard
+            exchanges={otherExchanges}
+            onOpen={openExchange}
+            disabled={busy}
+          />
         </main>
 
         {showSources && (

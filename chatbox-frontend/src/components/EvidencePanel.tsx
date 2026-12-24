@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { type Source, type SourceSelection } from "../api";
 
 type EvidencePanelProps = {
-  sources: Source[];
+  // Undefined when a saved answer predates stored passages.
+  sources: Source[] | undefined;
   selection: SourceSelection | null;
   onSelect: (selection: SourceSelection) => void;
   busy: boolean;
@@ -54,7 +55,7 @@ export default function EvidencePanel({
   busy,
 }: EvidencePanelProps) {
   const selected =
-    sources.find((source) => source.id === selection?.id) ?? sources[0];
+    sources?.find((source) => source.id === selection?.id) ?? sources?.[0];
   const claim = selection?.claim ?? null;
   const runs = selected
     ? highlight(
@@ -86,7 +87,7 @@ export default function EvidencePanel({
       aria-label="Sources"
       className="min-w-0 rounded-2xl bg-white p-6 shadow-lg shadow-blue-100/60 lg:col-start-2 xl:sticky xl:top-6 xl:col-start-auto xl:flex xl:max-h-[calc(100vh-3rem)] xl:flex-col xl:self-start"
     >
-      {selected ? (
+      {sources && selected ? (
         <>
           <h2 className="text-base font-bold text-slate-900">Sources</h2>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -145,7 +146,9 @@ export default function EvidencePanel({
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             {busy
               ? "Cited passages will appear here as they are checked."
-              : "This response has no page citations."}
+              : sources
+                ? "This response has no page citations."
+                : "The passages for this older answer were not saved. Ask again to see them."}
           </p>
         </>
       )}

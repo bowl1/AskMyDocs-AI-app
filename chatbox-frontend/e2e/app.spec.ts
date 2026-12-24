@@ -248,3 +248,64 @@ test("a citation highlights only the text supporting its claim", async ({
   await page.getByRole("button", { name: "C1 · page 2" }).click();
   await expect(marks).toHaveCount(2);
 });
+
+test("earlier answers keep their sources, also after a reload", async ({
+  page,
+}) => {
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  const sent: { history: object[] }[] = [];
+  await page.route("**/api/write/stream", (route) => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    const text = `Answer to ${body.intent} [C1]`;
+    const quote = `Passage for ${body.intent}`;
+    const sources = [
+      {
+        id: "C1",
+        document_id: "sample",
+        page: sent.length,
+        source: "gdpr-rights-sample.pdf",
+        text: `Before. ${quote} After.`,
+        quotes: [{ claim: 0, text: quote }],
+      },
+    ];
+    return route.fulfill({
+      contentType: "text/event-stream",
+      body:
+        frame("claim", { text, sources }) +
+        frame("done", { reply: text, sources }),
+    });
+  });
+  for (const question of ["first question", "second question"]) {
+    await page
+      .getByRole("textbox", { name: "Question", exact: true })
+      .fill(question);
+    await page
+      .getByRole("button", { name: "Ask question", exact: true })
+      .click();
+    await expect(page.getByRole("heading", { name: question })).toBeVisible();
+    await expect(page.locator("mark")).toHaveText(`Passage for ${question}`);
+  }
+  // Passages stay in the browser instead of being sent back with the history.
+  expect(sent[1].history).toEqual([
+    { role: "user", content: "first question" },
+    { role: "assistant", content: "Answer to first question [C1]" },
+  ]);
+  const mark = page.locator("mark");
+  await page.getByRole("button", { name: /^first question/ }).click();
+  await page.getByRole("button", { name: "Open source C1" }).click();
+  await expect(mark).toHaveText("Passage for first question");
+  await page.reload();
+  await expect(mark).toHaveText("Passage for second question");
+  await page.getByRole("button", { name: /^first question/ }).click();
+  await expect(mark).toHaveText("Passage for first question");
+  await expect(
+    page.getByText("1 claim checked against 1 passage"),
+  ).toBeVisible();
+});

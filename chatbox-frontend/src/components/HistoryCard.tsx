@@ -1,44 +1,38 @@
-import { ChevronRight } from "lucide-react";
-import { type ConversationMessage } from "../api";
+import { type Exchange } from "../history";
 
 type HistoryCardProps = {
-  history: ConversationMessage[];
-  // The newest exchange is already on screen as the current answer.
-  hideLatest: boolean;
+  exchanges: Exchange[];
+  onOpen: (exchange: Exchange) => void;
+  disabled: boolean;
 };
 
-const HistoryCard = ({ history, hideLatest }: HistoryCardProps) => {
-  const earlier = hideLatest ? history.slice(0, -2) : history;
-  if (!earlier.length) return null;
+const HistoryCard = ({ exchanges, onOpen, disabled }: HistoryCardProps) => {
+  if (!exchanges.length) return null;
   return (
-    // Folded away while a current answer is on screen, open after a reload.
-    <details open={!hideLatest} className="group px-1">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-blue-700 [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          aria-hidden
-          className="h-4 w-4 transition-transform group-open:rotate-90"
-        />
-        Earlier in this conversation
-      </summary>
-      <div className="mt-4 space-y-5 pl-[22px]">
-        {earlier.map((msg, index) => (
-          <div key={index}>
-            <span className="sr-only">
-              {msg.role === "user" ? "You" : "AskMyDocs"}:
-            </span>
-            <p
-              className={`whitespace-pre-line break-words text-[15px] leading-relaxed ${
-                msg.role === "user"
-                  ? "font-semibold text-slate-900"
-                  : "-mt-3 text-slate-600"
-              }`}
+    <section aria-label="Conversation history">
+      <h2 className="px-3 text-sm font-bold text-slate-900">
+        Other questions in this conversation
+      </h2>
+      <ul className="mt-2">
+        {exchanges.map((exchange) => (
+          <li key={exchange.index}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onOpen(exchange)}
+              className="block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
             >
-              {msg.content}
-            </p>
-          </div>
+              <span className="block break-words text-[15px] font-medium text-slate-900">
+                {exchange.question}
+              </span>
+              <span className="mt-0.5 block truncate text-sm text-slate-600">
+                {exchange.answer.content.replace(/\s*\[C\d+\]/g, "")}
+              </span>
+            </button>
+          </li>
         ))}
-      </div>
-    </details>
+      </ul>
+    </section>
   );
 };
 

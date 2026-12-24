@@ -1,6 +1,9 @@
 export type ConversationMessage = {
   role: "user" | "assistant";
   content: string;
+  // Kept in this browser so an earlier answer can be reopened; never sent.
+  sources?: Source[];
+  checkedClaims?: number;
 };
 export type Source = {
   id: string;
@@ -120,7 +123,7 @@ export async function streamAnswer(
       ...params,
       history: params.history
         ?.slice(-12)
-        .map((m) => ({ ...m, content: m.content.slice(0, 8000) })),
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 8000) })),
     }),
   });
   await checkResponse(res);
