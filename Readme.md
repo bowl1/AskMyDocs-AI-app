@@ -10,13 +10,14 @@ Live demo: https://askmydocument.vercel.app/
 
 ## 🚀 Features
 
-- PDF upload and ingestion to Chroma (HuggingFace `intfloat/e5-small-v2` embeddings)
-- Structured RAG answers with validated evidence IDs, file/page metadata, and expandable source passages
+- PDF upload and ingestion to Chroma (HuggingFace `intfloat/e5-small-v2` embeddings), with ruled and bordered tables stored as separate row/column passages
+- Hybrid vector + BM25 retrieval, with at most one follow-up search when part of a question is unanswered
+- Claim-based answers with evidence ID, support-quote and number checks, plus expandable source passages
 - Full-coverage hierarchical summaries of selected documents (up to 80 text chunks)
 - History-aware question rewriting, browser-persisted conversation history, tone/language controls
 - Session-scoped multi-document listing, selection, deletion, and content-based deduplication
 - One-click copy of responses
-- Reproducible retrieval evaluation, per-case reports, and optional vector + BM25 rank fusion
+- Reproducible retrieval and QA evaluation with per-case reports
 
 ---
 
@@ -109,8 +110,8 @@ Automated tests cover citation rejection, history-aware retrieval inputs, sessio
 
 ### Backend (FastAPI + LangChain)
 1) PDF ingest → split + embed → Chroma vector store  
-2) Query → retriever → context assembly  
-3) LLM with structured evidence citations and server-side ID validation
+2) Query → hybrid retriever → context assembly  
+3) Claim generation → independent support check → server-side quote and number validation → one follow-up search if parts are missing
 4) Answer with sources or refusal  
 5) Full-coverage hierarchical summarization within demo limits
 
