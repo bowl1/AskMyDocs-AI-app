@@ -1,0 +1,62 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+          enable-cache: true
+      - run: uv sync --project chatbox-backend --frozen --python 3.11
+      - run: uv run --project chatbox-backend --frozen pytest -c chatbox-backend/pyproject.toml chatbox-backend/tests -q
+        env:
+          DEEPSEEK_API_KEY: ""
+          HF_HUB_OFFLINE: "1"
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            chatbox-frontend/package-lock.json
+      - run: npm ci
+        env:
+          HUSKY: "0"
+      - run: npm ci --prefix chatbox-frontend
+      - run: npm run lint --prefix chatbox-frontend
+      - run: npm run build --prefix chatbox-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: chatbox-frontend
+      - run: npm run test:e2e --prefix chatbox-frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: |
+            chatbox-frontend/test-results/
+            chatbox-frontend/playwright-report/
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --env-file .env.example config --quiet
+      - run: docker compose --env-file .env.example build
+      - name: Smoke test isolated containers without model calls
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait --wait-timeout 90
+          docker compose exec -T backend python < scripts/check-containers.py
+          curl --fail http://localhost:4173/api/ready
+      - name: Clean up CI containers
+        if: always()
+        run: docker compose --env-file .env.example down -v

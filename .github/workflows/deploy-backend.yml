@@ -1,43 +1,58 @@
-name: Build and Deploy to EC2 with Docker
-
+name: Deploy backend (manual, after CI)
 on:
-  push:
-    branches:
-      - master
-
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-backend
+  cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: SSH into EC2 and build & run container
-        uses: appleboy/ssh-action@v0.1.6
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+      - run: uv sync --project chatbox-backend --frozen --python 3.11
+      - run: uv run --project chatbox-backend --frozen pytest -c chatbox-backend/pyproject.toml chatbox-backend/tests -q
+        env:
+          DEEPSEEK_API_KEY: ""
+          HF_HUB_OFFLINE: "1"
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci && npm ci --prefix chatbox-frontend
+        env:
+          HUSKY: "0"
+      - run: npm run lint --prefix chatbox-frontend && npm run build --prefix chatbox-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: chatbox-frontend
+      - run: npm run test:e2e --prefix chatbox-frontend
+  deploy:
+    needs: [verify, frontend-check]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy reviewed revision on EC2
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
+          envs: DEPLOY_SHA
+          command_timeout: 30m
           script: |
-            set -e  # 遇到错误立即退出
-
-            rm -rf HeyWrite
-
-            echo "Cloning repository..."
-            git clone https://github.com/bowl1/HeyWrite.git
-            cd HeyWrite/chatbox-backend
-
-            echo "Injecting environment variables..."
-            echo "DEEPSEEK_API_KEY=${{ secrets.DEEPSEEK_API_KEY }}" > .env
-
-            echo "Building Docker image..."
-            docker build --network=host -t chatbox-backend .
-
-            echo "Running Docker container..."
-            docker stop chatbox-backend || true
-            docker rm chatbox-backend || true
-            docker volume create chatbox-data
-            docker run -d --restart unless-stopped --name chatbox-backend --env-file .env -e DATA_DIR=/app/chroma_db -e CORS_ORIGINS=https://askmydocument.vercel.app -v chatbox-data:/app/chroma_db -p 8000:8000 chatbox-backend
-
-            echo "Deployment completed!"
+            set -eu
+            # Provision this checkout and private environment file once; see operations.md.
+            cd /opt/askmydocs
+            git fetch origin
+            git checkout --detach "$DEPLOY_SHA"
+            docker build -f chatbox-backend/dockerfile -t "chatbox-backend:$DEPLOY_SHA" chatbox-backend
+            bash scripts/deploy-backend.sh "chatbox-backend:$DEPLOY_SHA" /etc/askmydocs/backend.env
