@@ -181,7 +181,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-dir", default=str(DEFAULT_DATASET), help="Directory with corpus.json, cases.json and optional local PDF files")
     parser.add_argument("--mode", choices=["retrieval", "qa"], default="retrieval")
-    parser.add_argument("--strategies", nargs="+", choices=["vector", "hybrid"], default=["vector", "hybrid"])
+    parser.add_argument("--strategies", nargs="+", choices=["vector", "hybrid"], default=["hybrid"], help="Default: hybrid; vector is kept for reproducing the original baseline")
     parser.add_argument("--case-ids", help="Comma-separated subset, e.g. t01,h01,n01")
     parser.add_argument("--output", help="Report prefix; defaults to <dataset-dir>/reports/<mode>")
     args = parser.parse_args()

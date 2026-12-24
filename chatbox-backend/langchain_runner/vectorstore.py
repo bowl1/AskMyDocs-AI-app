@@ -99,8 +99,8 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
 
 
 def retrieve(question, session_id, document_ids=None, strategy=None):
-    # 保留原向量检索基线；通过配置启用候选融合，便于固定数据集进行公平对比。
-    strategy = strategy or os.getenv("RETRIEVAL_STRATEGY", "vector")
+    # 默认融合向量与 BM25；vector 保留用于复现原基线。
+    strategy = strategy or os.getenv("RETRIEVAL_STRATEGY") or "hybrid"
     if strategy not in {"vector", "hybrid"}:
         raise ValueError("Unknown retrieval strategy")
     from .retrieval import bm25_rank, fuse_rankings

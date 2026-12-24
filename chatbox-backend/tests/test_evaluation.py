@@ -83,6 +83,16 @@ def test_hybrid_queries_use_identical_session_and_document_scope(monkeypatch):
         vectorstore.retrieve("NX-7", "alice", strategy="unknown")
 
 
+def test_hybrid_is_the_default_strategy(monkeypatch):
+    monkeypatch.delenv("RETRIEVAL_STRATEGY", raising=False)
+    store = MagicMock()
+    store.similarity_search.return_value = []
+    monkeypatch.setattr(vectorstore, "get_store", lambda: store)
+    monkeypatch.setattr(vectorstore, "session_docs", lambda *args: [doc("NX-7", 1)])
+    # 向量检索没有结果时，只有 hybrid 会返回词法匹配。
+    assert len(vectorstore.retrieve("NX-7", "alice")) == 1
+
+
 def test_usage_is_unknown_when_provider_does_not_return_it():
     counter = UsageCounter()
     counter.on_llm_end(SimpleNamespace(llm_output={}, generations=[]))
