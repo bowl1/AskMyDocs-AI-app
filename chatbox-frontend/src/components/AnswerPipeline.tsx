@@ -4,17 +4,17 @@ const steps = [
   {
     icon: Search,
     title: "Find passages",
-    text: "Searches your PDFs by meaning and by keyword",
+    text: "Searches your PDFs by meaning and by keyword.",
   },
   {
     icon: PenLine,
     title: "Draft claims",
-    text: "The model writes claims, each with a citation",
+    text: "Writes short claims, each tied to a passage.",
   },
   {
     icon: ShieldCheck,
     title: "Check every claim",
-    text: "A second model call and code checks remove unsupported claims",
+    text: "Checks each claim again and drops unsupported ones.",
   },
 ];
 
@@ -27,81 +27,77 @@ const phaseStep: Record<string, number> = {
   checking: 2,
 };
 
-type AnswerPipelineProps = {
-  // A backend phase, "done" after a finished answer, or "" when idle.
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
+
+export function PipelineIntro() {
+  return (
+    <section aria-label="How answers are made" className="mt-12">
+      <ol className="grid gap-6 sm:grid-cols-3">
+        {steps.map(({ icon: Icon, title, text }) => (
+          <li key={title}>
+            <Icon aria-hidden className="h-5 w-5 text-blue-600" />
+            <h3 className="mt-2 text-sm font-semibold text-slate-900">
+              {title}
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              {text}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+type PipelineProgressProps = {
+  // A backend phase, or "done" after a finished answer.
   phase: string;
   checkedClaims: number;
   citedPassages: number;
 };
 
-export default function AnswerPipeline({
+export function PipelineProgress({
   phase,
   checkedClaims,
   citedPassages,
-}: AnswerPipelineProps) {
-  const done = phase === "done";
-  const current = done ? steps.length : (phaseStep[phase] ?? -1);
+}: PipelineProgressProps) {
+  if (phase === "done")
+    return (
+      <p className="flex items-center gap-2 text-sm font-medium text-blue-700">
+        <ShieldCheck aria-hidden className="h-4 w-4 shrink-0" />
+        {checkedClaims
+          ? `${plural(checkedClaims, "claim")} checked against ${plural(citedPassages, "passage")}`
+          : "No claim passed the check"}
+      </p>
+    );
+  const current = phaseStep[phase] ?? -1;
+  if (current < 0) return null;
   return (
-    <section aria-label="How answers are made">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-base font-bold text-slate-800">
-          How the AI builds each answer
-        </h2>
-        {done && (
-          <p className="text-sm font-semibold text-blue-700">
-            {checkedClaims
-              ? `${checkedClaims} checked ${checkedClaims === 1 ? "claim" : "claims"} from ${citedPassages} ${citedPassages === 1 ? "passage" : "passages"}`
-              : "No claim passed the check"}
-          </p>
-        )}
-      </div>
-      <ol className="mt-3 grid gap-2 sm:grid-cols-3">
-        {steps.map(({ icon: Icon, title, text }, index) => {
-          const active = index === current;
-          const complete = index < current;
-          return (
-            <li
-              key={title}
-              aria-current={active ? "step" : undefined}
-              className={`flex gap-3 rounded-xl border p-3 transition-colors sm:flex-col sm:gap-2 ${
-                active
-                  ? "border-blue-600 bg-blue-600"
-                  : complete
-                    ? "border-blue-200 bg-blue-50"
-                    : "border-blue-100 bg-white"
-              }`}
-            >
-              <span
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                  active
-                    ? "bg-white text-blue-700 motion-safe:animate-pulse"
-                    : complete
-                      ? "bg-blue-600 text-white"
-                      : "bg-blue-50 text-blue-700"
-                }`}
-              >
-                {complete ? (
-                  <Check aria-hidden className="h-4 w-4" />
-                ) : (
-                  <Icon aria-hidden className="h-4 w-4" />
-                )}
-              </span>
-              <div>
-                <h3
-                  className={`text-sm font-bold ${active ? "text-white" : "text-slate-800"}`}
-                >
-                  {title}
-                </h3>
-                <p
-                  className={`mt-0.5 text-[13px] leading-snug ${active ? "text-blue-50" : "text-slate-600"}`}
-                >
-                  {text}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <ol className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      {steps.map(({ icon: Icon, title }, index) => (
+        <li
+          key={title}
+          aria-current={index === current ? "step" : undefined}
+          className={`flex items-center gap-1.5 ${
+            index === current
+              ? "font-semibold text-blue-700"
+              : index < current
+                ? "text-slate-700"
+                : "text-slate-500"
+          }`}
+        >
+          {index < current ? (
+            <Check aria-hidden className="h-4 w-4 text-blue-600" />
+          ) : (
+            <Icon
+              aria-hidden
+              className={`h-4 w-4 ${index === current ? "motion-safe:animate-pulse" : ""}`}
+            />
+          )}
+          {title}
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -18,8 +18,7 @@
     @apply min-h-screen text-slate-900 antialiased;
     background:
       radial-gradient(circle at 20% 20%, #fdf2f8 0, transparent 25%),
-      radial-gradient(circle at 80% 0%, #e0f2fe 0, transparent 25%),
-      radial-gradient(circle at 50% 80%, #e0f7fa 0, transparent 30%), #f8fafc;
+      radial-gradient(circle at 80% 0%, #e0f2fe 0, transparent 25%), #f8fafc;
   }
 
   img,

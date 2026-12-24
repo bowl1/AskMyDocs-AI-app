@@ -171,6 +171,9 @@ test("small screen layout and expired session clear old evidence", async ({
   await page.route("**/api/write/stream", (route) =>
     route.fulfill({ status: 401, json: { detail: "Session expired." } }),
   );
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill(recorded.question);
   await page.getByRole("button", { name: "Ask question", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("session expired");
   await expect(page.getByTestId("main-reply")).toHaveCount(0);

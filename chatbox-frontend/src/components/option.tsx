@@ -38,27 +38,22 @@ export const CustomSelect = ({
   onChange,
   className,
 }: CustomSelectProps) => (
-  <div className="flex items-center gap-2">
-    <label className="heading-caveat text-lg font-semibold text-slate-800 whitespace-nowrap">
-      {label}
-    </label>
-    <Select
-      value={value?.value}
-      onValueChange={(val) => {
-        const selected = options.find((opt) => opt.value === val) || null;
-        onChange(selected);
-      }}
-    >
-      <SelectTrigger aria-label={label} className={cn("w-full", className)}>
-        <SelectValue placeholder="Select" />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  </div>
+  <Select
+    value={value?.value}
+    onValueChange={(val) => {
+      const selected = options.find((opt) => opt.value === val) || null;
+      onChange(selected);
+    }}
+  >
+    <SelectTrigger aria-label={label} className={cn("w-full", className)}>
+      <SelectValue placeholder="Select" />
+    </SelectTrigger>
+    <SelectContent>
+      {options.map((option) => (
+        <SelectItem key={option.value} value={option.value}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
 );

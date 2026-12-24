@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Square, Trash2 } from "lucide-react";
+import { ArrowUp, Plus, Square, Trash2 } from "lucide-react";
 import {
   toneOptions,
   languageOptions,
@@ -22,7 +22,7 @@ import {
 } from "./api";
 import UploadCard from "./components/UploadCard";
 import ResponseSection from "./components/ResponseSection";
-import AnswerPipeline from "./components/AnswerPipeline";
+import { PipelineIntro, PipelineProgress } from "./components/AnswerPipeline";
 import EvidencePanel from "./components/EvidencePanel";
 import HistoryCard from "./components/HistoryCard";
 
@@ -80,7 +80,6 @@ const Home = () => {
     null,
   );
   const [asked, setAsked] = useState("");
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMsg, setUploadMsg] = useState<string>("");
   // 历史仅在当前浏览器恢复；匿名令牌由 API 模块独立保存。
@@ -200,6 +199,8 @@ const Home = () => {
       setResponse(result.reply);
       setSources(result.sources || []);
       setPhase(summary ? "" : "done");
+      // The question now heads the answer; a failed one stays for retrying.
+      if (!summary) setIntent("");
       setStatus(
         summary
           ? `Summary complete: ${result.covered_chunks} document sections covered.`
@@ -241,12 +242,9 @@ const Home = () => {
     }
   };
 
-  const handleUpload = async (file = pdfFile) => {
-    if (!file) {
-      alert("Please choose one PDF first.");
-      return;
-    }
+  const handleUpload = async (file: File) => {
     setUploading(true);
+    setErrorMessage("");
     setUploadMsg("");
     setUploadPercent(0);
     try {
@@ -269,7 +267,6 @@ const Home = () => {
     setUploading(true);
     try {
       const file = await getSamplePdf();
-      setPdfFile(file);
       await handleUpload(file);
     } catch (error) {
       reportError(error);
@@ -278,77 +275,69 @@ const Home = () => {
     }
   };
 
-  // 移除待上传文件与删除已入库文档是两个独立操作。
-  const removeFile = () => setPdfFile(null);
-
   const answering = loading || summarizing;
   const latestShown =
     !!response && history[history.length - 1]?.content === response;
-
-  const panel =
-    "min-w-0 rounded-2xl border border-blue-100/70 bg-white/90 p-5 shadow-xl shadow-blue-100/40 backdrop-blur";
+  const showSources = answering || !!response;
+  // The welcome screen gives way as soon as there is a conversation.
+  const welcome = !showSources && !history.length;
+  const selectStyle =
+    "h-9 w-auto gap-1 border-0 bg-transparent px-2 text-sm text-slate-700 shadow-none hover:bg-blue-50";
 
   return (
-    <div className="mx-auto min-h-screen max-w-[1480px] px-4 py-6 lg:px-6">
-      <header className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 px-1">
-        <h1 className="heading-caveat text-5xl font-black leading-none text-blue-700">
-          <span aria-hidden className="mr-2 text-2xl">
-            ✨
-          </span>
+    <div className="mx-auto min-h-screen max-w-[1400px] px-4 py-6 sm:px-6">
+      <header className="flex min-h-12 items-center justify-between gap-4">
+        <h1 className="heading-caveat text-4xl font-black leading-none text-blue-700">
           AskMyDocs
         </h1>
-        <p className="text-base text-blue-800">
-          Ask your PDFs and see the passage behind each answer.
-        </p>
+        {!!history.length && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={resetConversation}
+            className="text-blue-700 shadow-none hover:bg-white"
+          >
+            <Plus aria-hidden className="mr-1.5 h-4 w-4" />
+            New conversation
+          </Button>
+        )}
       </header>
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_370px]">
+      <div
+        className={`mt-6 grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] ${showSources ? "xl:grid-cols-[230px_minmax(0,1fr)_380px]" : ""}`}
+      >
         <aside
           aria-label="Documents"
-          className={`${panel} space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto`}
+          className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
         >
-          <h2 className="text-xl font-bold text-slate-800">Documents</h2>
-          <UploadCard
-            pdfFile={pdfFile}
-            onFileChange={setPdfFile}
-            onUpload={() => handleUpload()}
-            progress={uploadPercent}
-            disabled={busy}
-            uploadMsg={uploadMsg}
-            onRemove={removeFile}
-          />
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={trySample}
-            className="w-full"
-          >
-            Try sample PDF
-          </Button>
+          <h2 className="text-sm font-bold text-slate-900">Documents</h2>
           {!!documents.length && (
-            <ul className="space-y-2">
+            <ul className="space-y-1">
               {documents.map((doc) => (
-                <li
-                  key={doc.id}
-                  className="flex items-center gap-1 rounded-xl border border-blue-100 bg-white pl-3 pr-1 text-sm transition has-[:checked]:border-blue-300 has-[:checked]:bg-blue-50"
-                >
-                  <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-2.5 leading-snug">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
-                      checked={selectedIds.includes(doc.id)}
-                      disabled={busy}
-                      onChange={(event) => {
-                        setSelectedIds((prev) =>
-                          event.target.checked
-                            ? [...prev, doc.id]
-                            : prev.filter((id) => id !== doc.id),
-                        );
-                        resetConversation();
-                      }}
-                    />
+                <li key={doc.id} className="flex items-start gap-1 text-sm">
+                  <label className="flex min-w-0 flex-1 items-start gap-2 py-1.5 leading-snug">
+                    {/* Choosing a scope only matters with several documents. */}
+                    {documents.length > 1 && (
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                        checked={selectedIds.includes(doc.id)}
+                        disabled={busy}
+                        onChange={(event) => {
+                          setSelectedIds((prev) =>
+                            event.target.checked
+                              ? [...prev, doc.id]
+                              : prev.filter((id) => id !== doc.id),
+                          );
+                          resetConversation();
+                        }}
+                      />
+                    )}
                     <span className="min-w-0 break-words">
-                      <span className="font-semibold">{doc.name}</span>{" "}
-                      <span className="whitespace-nowrap text-slate-600">
+                      <span className="font-medium text-slate-900">
+                        {doc.name}
+                      </span>{" "}
+                      <span className="whitespace-nowrap text-[13px] text-slate-600">
                         ({doc.chunks} chunks)
                       </span>
                     </span>
@@ -359,7 +348,7 @@ const Home = () => {
                     title="Delete"
                     disabled={busy}
                     onClick={() => removeDocument(doc.id)}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-pink-50 hover:text-pink-700 disabled:opacity-50"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white hover:text-red-700 disabled:opacity-50"
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />
                   </button>
@@ -367,79 +356,105 @@ const Home = () => {
               ))}
             </ul>
           )}
-          <p className="text-[13px] leading-relaxed text-slate-600">
-            Private anonymous session, expires after 24 hours. Limits: 5 PDFs
-            and 30 operations; summaries cover up to 80 text chunks.
-          </p>
+          <UploadCard
+            onUpload={handleUpload}
+            progress={uploadPercent}
+            disabled={busy}
+            uploadMsg={uploadMsg}
+          />
+          {!documents.length && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={trySample}
+              className="-ml-3 text-blue-700 shadow-none hover:bg-white"
+            >
+              Try sample PDF
+            </Button>
+          )}
+          <details className="text-[13px] leading-relaxed text-slate-600">
+            <summary className="cursor-pointer hover:text-slate-900">
+              Privacy and limits
+            </summary>
+            <p className="mt-2">
+              Private anonymous session, expires after 24 hours. Up to 5 PDFs of
+              100 pages each and 30 operations. Summaries cover up to 80 text
+              chunks.
+            </p>
+          </details>
         </aside>
 
-        <main className="min-w-0 space-y-5">
-          <div className={`${panel} space-y-5 lg:p-6`}>
-            <div>
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
-                <h2 className="text-xl font-bold text-slate-800">
-                  Ask a question
-                </h2>
-                <p className="text-sm text-slate-600">
-                  Searching{" "}
-                  {selectedIds.length
-                    ? `${selectedIds.length} selected ${selectedIds.length === 1 ? "document" : "documents"}`
-                    : "all documents in this session"}
-                </p>
-              </div>
+        <main
+          className={`min-w-0 space-y-6 ${showSources ? "" : "mx-auto w-full max-w-3xl"} ${welcome ? "lg:pt-16" : ""}`}
+        >
+          {welcome && (
+            <h2 className="text-balance text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Ask your PDFs, see the source
+            </h2>
+          )}
+          <div>
+            <div className="rounded-2xl bg-white shadow-lg shadow-blue-100/60 ring-1 ring-blue-100 transition focus-within:ring-2 focus-within:ring-blue-400">
               <Textarea
                 aria-label="Question"
                 disabled={busy}
-                rows={3}
+                rows={2}
                 placeholder="Ask a question about your PDF"
                 value={intent}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                   setIntent(e.target.value)
                 }
-                className="min-h-[96px] border-blue-200 bg-white shadow-inner shadow-blue-50"
+                className="min-h-[84px] resize-none border-0 bg-transparent px-5 pt-4 shadow-none focus-visible:ring-0"
               />
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <CustomSelect
-                  label="Tone"
-                  options={toneOptions}
-                  value={
-                    toneOptions.find((option) => option.value === style) || null
-                  }
-                  onChange={(option) => option && setStyle(option.value)}
-                  className="h-10 w-32 text-sm"
-                />
-                <CustomSelect
-                  label="Language"
-                  options={languageOptions}
-                  value={
-                    languageOptions.find(
-                      (option) => option.value === language,
-                    ) || null
-                  }
-                  onChange={(option) => option && setLanguage(option.value)}
-                  className="h-10 w-32 text-sm"
-                />
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
+                <div className="flex items-center">
+                  <CustomSelect
+                    label="Tone"
+                    options={toneOptions}
+                    value={
+                      toneOptions.find((option) => option.value === style) ||
+                      null
+                    }
+                    onChange={(option) => option && setStyle(option.value)}
+                    className={selectStyle}
+                  />
+                  <CustomSelect
+                    label="Language"
+                    options={languageOptions}
+                    value={
+                      languageOptions.find(
+                        (option) => option.value === language,
+                      ) || null
+                    }
+                    onChange={(option) => option && setLanguage(option.value)}
+                    className={selectStyle}
+                  />
+                </div>
+                {answering ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => controller.current?.abort()}
+                  >
+                    <Square aria-hidden className="mr-2 h-3 w-3 fill-current" />
+                    Stop
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={busy || !documents.length || !intent.trim()}
+                  >
+                    Ask question
+                    <ArrowUp aria-hidden className="ml-2 h-4 w-4" />
+                  </Button>
+                )}
               </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  onClick={handleSubmit}
-                  disabled={busy || !documents.length || !intent.trim()}
-                  className="w-full sm:w-auto sm:px-8"
-                >
-                  {loading ? "Answering..." : "Ask question"}
-                </Button>
-                <Button
-                  onClick={handleSummarize}
-                  disabled={busy || !documents.length}
-                  variant="outline"
-                >
-                  {summarizing
-                    ? "Summarizing takes around 1 minute..."
-                    : "Summarize PDF"}
-                </Button>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-1 px-2">
+              {!showSources && (
                 <Button
                   variant="ghost"
-                  className="text-blue-700 shadow-none hover:bg-blue-50"
+                  size="sm"
+                  className="text-blue-700 shadow-none hover:bg-white"
                   disabled={busy}
                   onClick={() =>
                     setIntent(
@@ -449,75 +464,87 @@ const Home = () => {
                 >
                   Try a sample question
                 </Button>
-              </div>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-blue-700 shadow-none hover:bg-white"
+                disabled={busy || !documents.length}
+                onClick={handleSummarize}
+              >
+                Summarize PDF
+              </Button>
+              {documents.length > 1 && (
+                <p className="ml-auto text-[13px] text-slate-600">
+                  {selectedIds.length
+                    ? `Searching ${selectedIds.length} of ${documents.length} documents`
+                    : "Searching all documents"}
+                </p>
+              )}
             </div>
+          </div>
 
-            <div className="border-t border-blue-100 pt-5">
-              <AnswerPipeline
+          {errorMessage && (
+            <p
+              role="alert"
+              className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
+              {errorMessage}
+            </p>
+          )}
+          {welcome && <PipelineIntro />}
+          <div
+            className={
+              showSources
+                ? "rounded-2xl bg-white p-6 shadow-lg shadow-blue-100/60 sm:p-8"
+                : ""
+            }
+          >
+            <div
+              className={
+                status
+                  ? "flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
+                  : "sr-only"
+              }
+            >
+              <PipelineProgress
                 phase={phase}
                 checkedClaims={checkedClaims}
                 citedPassages={sources.length}
               />
-              <div
-                className={
-                  status
-                    ? "mt-3 flex min-h-9 items-center justify-between gap-4"
-                    : "sr-only"
-                }
-              >
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-sm text-slate-600"
-                >
-                  {status}
-                </p>
-                {answering && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => controller.current?.abort()}
-                  >
-                    <Square aria-hidden className="mr-2 h-3 w-3 fill-current" />
-                    Stop
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {errorMessage && (
               <p
-                role="alert"
-                className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                role="status"
+                aria-live="polite"
+                className="text-[13px] text-slate-600"
               >
-                {errorMessage}
+                {status}
               </p>
+            </div>
+            {!!response && (
+              <div className={status ? "mt-6" : ""}>
+                <ResponseSection
+                  question={asked}
+                  response={response}
+                  copied={copied}
+                  onCopy={handleCopy}
+                  sources={sources}
+                  selected={selectedSource}
+                  onOpenSource={setSelectedSource}
+                />
+              </div>
             )}
-            <ResponseSection
-              question={asked}
-              response={response}
-              copied={copied}
-              onCopy={handleCopy}
-              sources={sources}
-              selected={selectedSource}
-              onOpenSource={setSelectedSource}
-            />
           </div>
-          <HistoryCard
-            history={history}
-            hideLatest={latestShown}
-            onReset={resetConversation}
-            disabled={busy}
-          />
+          <HistoryCard history={history} hideLatest={latestShown} />
         </main>
 
-        <EvidencePanel
-          sources={sources}
-          selection={selectedSource}
-          onSelect={setSelectedSource}
-          hasResponse={!!response}
-          busy={answering}
-        />
+        {showSources && (
+          <EvidencePanel
+            sources={sources}
+            selection={selectedSource}
+            onSelect={setSelectedSource}
+            busy={answering}
+          />
+        )}
       </div>
     </div>
   );

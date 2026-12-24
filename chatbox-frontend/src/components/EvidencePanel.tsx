@@ -5,45 +5,27 @@ type EvidencePanelProps = {
   sources: Source[];
   selection: SourceSelection | null;
   onSelect: (selection: SourceSelection) => void;
-  hasResponse: boolean;
   busy: boolean;
 };
 
-const sheet = "rounded-xl border border-blue-100 bg-blue-50/60 p-4";
-
-// Shown before the first answer so the empty screen explains what citations do.
-const Example = () => (
-  <>
-    <h2 className="text-xl font-bold leading-snug text-slate-800">
-      Click a citation to read the page behind it
-    </h2>
-    <figure className="mt-4">
-      <div className={sheet}>
-        <p className="text-sm leading-relaxed text-slate-800">
-          The controller must respond within one month of receiving the request.{" "}
-          <span className="rounded-md bg-blue-600 px-1.5 text-[13px] font-semibold text-white">
-            C1
-          </span>
-        </p>
-      </div>
-      <div aria-hidden className="ml-8 h-6 w-0.5 bg-blue-300" />
-      <div className={sheet}>
-        <p className="text-sm font-semibold text-slate-800">Article 12</p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-700">
-          3. The controller shall provide information on action taken on a
-          request under Articles 15 to 22 to the data subject{" "}
-          <span className="box-decoration-clone bg-amber-200/80 px-0.5 text-slate-900">
-            without undue delay and in any event within one month of receipt of
-            the request.
-          </span>
-        </p>
-      </div>
-      <figcaption className="mt-3 text-[13px] text-slate-600">
-        Illustration using the GDPR sample PDF.
-      </figcaption>
-    </figure>
-  </>
-);
+// PDF text breaks at the page's line width. Join those wraps for reading, but
+// keep short lines, list items and table rows. Same length, so offsets hold.
+function reflow(text: string) {
+  const lines = text.split("\n");
+  return lines
+    .map((line, index) => {
+      if (index === lines.length - 1) return line;
+      const content = line.trimEnd();
+      const wrapped =
+        content.length >= 60 &&
+        !/[.:;]$/.test(content) &&
+        !line.includes(" | ") &&
+        !/^\s*(\(\w{1,3}\)|\d+\.|[•–])\s/.test(lines[index + 1]);
+      if (!wrapped) return `${line}\n`;
+      return `${line}${content.endsWith("-") ? "\u200b" : " "}`;
+    })
+    .join("");
+}
 
 // Splits a passage into plain and highlighted runs; overlapping quotes merge.
 function highlight(text: string, quotes: string[]) {
@@ -51,16 +33,17 @@ function highlight(text: string, quotes: string[]) {
     .map((quote) => ({ start: text.indexOf(quote), length: quote.length }))
     .filter(({ start, length }) => start >= 0 && length > 0)
     .sort((a, b) => a.start - b.start);
+  const shown = reflow(text);
   const runs: { text: string; marked: boolean }[] = [];
   let at = 0;
   for (const { start, length } of ranges) {
     const end = start + length;
     if (end <= at) continue;
-    if (start > at) runs.push({ text: text.slice(at, start), marked: false });
-    runs.push({ text: text.slice(Math.max(at, start), end), marked: true });
+    if (start > at) runs.push({ text: shown.slice(at, start), marked: false });
+    runs.push({ text: shown.slice(Math.max(at, start), end), marked: true });
     at = end;
   }
-  runs.push({ text: text.slice(at), marked: false });
+  runs.push({ text: shown.slice(at), marked: false });
   return runs;
 }
 
@@ -68,7 +51,6 @@ export default function EvidencePanel({
   sources,
   selection,
   onSelect,
-  hasResponse,
   busy,
 }: EvidencePanelProps) {
   const selected =
@@ -82,39 +64,39 @@ export default function EvidencePanel({
           .map((quote) => quote.text),
       )
     : [];
-  const container = useRef<HTMLElement>(null);
+  const container = useRef<HTMLDivElement>(null);
   const passage = useRef<HTMLDivElement>(null);
   // Each click creates a new selection, so reopening a source scrolls again.
   useEffect(() => {
-    const aside = container.current;
-    if (!selection || !aside || !passage.current) return;
+    const scroller = container.current;
+    if (!selection || !scroller || !passage.current) return;
     // Keyboard and small-screen users land on the passage.
     passage.current.focus({ preventScroll: true });
     const target = passage.current.querySelector("mark") ?? passage.current;
-    if (getComputedStyle(aside).overflowY === "auto") {
+    if (getComputedStyle(scroller).overflowY === "auto") {
       // Wide layout: scroll only the panel, so the answer stays in place.
       const offset =
-        target.getBoundingClientRect().top - aside.getBoundingClientRect().top;
-      aside.scrollTo({ top: aside.scrollTop + offset - 180 });
+        target.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top;
+      scroller.scrollTo({ top: scroller.scrollTop + offset - 72 });
     } else target.scrollIntoView({ block: "center" });
   }, [selection]);
   return (
     <aside
-      ref={container}
       aria-label="Sources"
-      className="min-w-0 rounded-2xl border border-blue-100/70 bg-white/90 p-5 shadow-xl shadow-blue-100/40 backdrop-blur lg:col-start-2 xl:sticky xl:top-6 xl:col-start-auto xl:max-h-[calc(100vh-3rem)] xl:self-start xl:overflow-y-auto"
+      className="min-w-0 rounded-2xl bg-white p-6 shadow-lg shadow-blue-100/60 lg:col-start-2 xl:sticky xl:top-6 xl:col-start-auto xl:flex xl:max-h-[calc(100vh-3rem)] xl:flex-col xl:self-start"
     >
       {selected ? (
         <>
-          <h2 className="text-xl font-bold text-slate-800">Sources</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <h2 className="text-base font-bold text-slate-900">Sources</h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {sources.map((source) => (
               <button
                 key={source.id}
                 type="button"
                 aria-pressed={selected.id === source.id}
                 title={source.source}
-                className="min-h-10 rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50 aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white"
+                className="min-h-9 rounded-full bg-blue-50 px-3 text-[13px] font-semibold text-blue-800 transition hover:bg-blue-100 aria-pressed:bg-blue-600 aria-pressed:text-white"
                 onClick={() => onSelect({ id: source.id, claim: null })}
               >
                 {source.id} · page {source.page}
@@ -122,55 +104,50 @@ export default function EvidencePanel({
             ))}
           </div>
           <div
-            ref={passage}
-            role="region"
-            tabIndex={-1}
-            aria-label={`Source ${selected.id} passage`}
-            className={`${sheet} mt-4 scroll-mt-32 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
+            ref={container}
+            className="-mx-2 mt-4 px-2 xl:min-h-0 xl:overflow-y-auto"
           >
-            <p className="flex items-baseline justify-between gap-4 border-b border-blue-100 pb-2 text-sm">
-              <span className="min-w-0 break-words font-semibold">
-                {selected.source}
-              </span>
-              <span className="shrink-0 text-slate-600">
-                page {selected.page}
-              </span>
-            </p>
-            {runs.some((run) => run.marked) && (
-              <p className="mt-3 text-[13px] text-slate-600">
-                Highlighted:{" "}
-                {claim === null
-                  ? "text supporting the claims that cite this source"
-                  : "text supporting the claim you selected"}
+            <div
+              ref={passage}
+              role="region"
+              tabIndex={-1}
+              aria-label={`Source ${selected.id} passage`}
+              className="focus:outline-none"
+            >
+              <p className="flex items-baseline justify-between gap-4 text-[13px]">
+                <span className="min-w-0 break-words font-semibold">
+                  {selected.source}
+                </span>
+                <span className="shrink-0 text-slate-600">
+                  page {selected.page}
+                </span>
               </p>
-            )}
-            <blockquote className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
-              {runs.map((run, index) =>
-                run.marked ? (
-                  <mark
-                    key={index}
-                    className="box-decoration-clone bg-amber-200/80 px-0.5 text-slate-900"
-                  >
-                    {run.text}
-                  </mark>
-                ) : (
-                  run.text
-                ),
-              )}
-            </blockquote>
+              <blockquote className="mt-3 whitespace-pre-line break-words text-[15px] leading-[1.7] text-slate-700">
+                {runs.map((run, index) =>
+                  run.marked ? (
+                    <mark
+                      key={index}
+                      className="box-decoration-clone bg-amber-200/80 px-0.5 text-slate-900"
+                    >
+                      {run.text}
+                    </mark>
+                  ) : (
+                    run.text
+                  ),
+                )}
+              </blockquote>
+            </div>
           </div>
         </>
-      ) : hasResponse || busy ? (
+      ) : (
         <>
-          <h2 className="text-xl font-bold text-slate-800">Sources</h2>
+          <h2 className="text-base font-bold text-slate-900">Sources</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             {busy
               ? "Cited passages will appear here as they are checked."
-              : "This response has no page citations. Ask a specific question to see the passages behind an answer."}
+              : "This response has no page citations."}
           </p>
         </>
-      ) : (
-        <Example />
       )}
     </aside>
   );
