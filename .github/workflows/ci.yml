@@ -49,11 +49,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Compose reads env_file even when it only validates the configuration.
+      - run: cp .env.example .env
       - run: docker compose --env-file .env.example config --quiet
       - run: docker compose --env-file .env.example build
       - name: Smoke test isolated containers without model calls
         run: |
-          cp .env.example .env
           docker compose up -d --wait --wait-timeout 90
           docker compose exec -T backend python < scripts/check-containers.py
           curl --fail http://localhost:4173/api/ready
