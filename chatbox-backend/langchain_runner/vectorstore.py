@@ -7,8 +7,8 @@ from io import BytesIO
 from pathlib import Path
 
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
+from .chunking import CHUNKING_VERSION, sentence_span, split_page
 
 PERSIST_DIRECTORY = os.getenv("DATA_DIR", "./chroma_db")
 MAX_PAGES = 100
@@ -62,19 +62,23 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         raise ValueError("Encrypted PDFs are not supported.")
     if len(reader.pages) > MAX_PAGES:
         raise ValueError(f"PDF must have at most {MAX_PAGES} pages.")
-    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
     texts, metadata, ids = [], [], []
+
+    def add_chunk(chunk, page_number, paragraph):
+        index = len(texts)
+        texts.append(chunk)
+        # 会话前缀避免不同会话上传相同内容时覆盖彼此的向量记录。
+        ids.append(f"{session_id}:{document_id}:{index}")
+        metadata.append({"session_id": session_id, "document_id": document_id,
+                         "source": filename, "page": page_number,
+                         "paragraph": paragraph, "chunk_order": index,
+                         "chunking_version": CHUNKING_VERSION})
+
     for page_number, page in enumerate(reader.pages, 1):
         text = page.extract_text() or ""
         for paragraph, content in enumerate(re.split(r"\n\s*\n", text), 1):
-            for chunk in splitter.split_text(content):
-                index = len(texts)
-                texts.append(chunk)
-                # 会话前缀避免不同会话上传相同内容时覆盖彼此的向量记录。
-                ids.append(f"{session_id}:{document_id}:{index}")
-                metadata.append({"session_id": session_id, "document_id": document_id,
-                                 "source": filename, "page": page_number,
-                                 "paragraph": paragraph, "chunk_order": index})
+            for chunk in split_page(content):
+                add_chunk(chunk, page_number, paragraph)
                 if len(texts) > MAX_CHUNKS:
                     raise ValueError(f"PDF exceeds the demo limit of {MAX_CHUNKS} text chunks.")
     if not texts:
@@ -94,10 +98,10 @@ def retrieve(question, session_id, document_ids=None, strategy=None):
     strategy = strategy or os.getenv("RETRIEVAL_STRATEGY", "vector")
     if strategy not in {"vector", "hybrid"}:
         raise ValueError("Unknown retrieval strategy")
+    from .retrieval import bm25_rank, fuse_rankings
     store = get_store()
     if strategy == "vector":
         return store.similarity_search(question, k=4, filter=scope(session_id, document_ids))
-    from .retrieval import bm25_rank, fuse_rankings
     # 两路检索都使用相同会话/文档范围，词法检索不能绕过数据隔离。
     dense = store.similarity_search(question, k=20, filter=scope(session_id, document_ids))
     lexical = bm25_rank(question, session_docs(session_id, document_ids), limit=20)
@@ -110,3 +114,62 @@ def delete_document(session_id, document_id):
 
 def delete_session(session_id):
     get_store().delete(where=scope(session_id))
+
+
+MAX_EVIDENCE_CHARS = 18000
+MAX_WINDOW_CHARS = 4500
+
+
+def _join_chunks(parts):
+    text = ""
+    for part in parts:
+        # 消除相邻块重复的句子/字符；旧索引的字符重叠也可被处理。
+        overlap = next((size for size in range(min(len(text), len(part), 400), 19, -1)
+                        if text.endswith(part[:size])), 0)
+        text = text + ("\n" if text and not overlap else "") + part[overlap:]
+    return text
+
+
+def expand_context(anchors, session_id, document_ids=None):
+    """同一会话、文档和页内补充相邻块；从不将不同页合并为单一页码引用。"""
+    from .retrieval import identity
+    scoped = session_docs(session_id, document_ids)
+    pages = {}
+    for doc in scoped:
+        key = (doc.metadata["document_id"], doc.metadata["page"])
+        pages.setdefault(key, []).append(doc)
+    for docs in pages.values():
+        docs.sort(key=lambda doc: doc.metadata["chunk_order"])
+    windows, total = [], 0
+    covered = set()
+    for anchor in anchors:
+        key = (anchor.metadata["document_id"], anchor.metadata["page"])
+        page_docs = pages.get(key, [])
+        position = next((index for index, doc in enumerate(page_docs)
+                         if identity(doc) == identity(anchor)), None)
+        # 已删除或不在当前范围的锚点不进入上下文，不能回退到未经范围校验的文本。
+        if position is None or identity(anchor) in covered:
+            continue
+        selected = [page_docs[position]]
+        for neighbor in (position - 1, position + 1):
+            if 0 <= neighbor < len(page_docs):
+                proposed = sorted([*selected, page_docs[neighbor]], key=lambda doc: doc.metadata["chunk_order"])
+                if len(_join_chunks([doc.page_content for doc in proposed])) <= MAX_WINDOW_CHARS:
+                    selected = proposed
+        text = _join_chunks([doc.page_content for doc in selected])
+        # 用同页完整文本寻找句子边界；最终只发送有长度上限的证据窗口。
+        page_text = _join_chunks([doc.page_content for doc in page_docs])
+        start = page_text.find(selected[0].page_content)
+        last = page_text.find(selected[-1].page_content)
+        if start >= 0 and last >= start:
+            end = last + len(selected[-1].page_content)
+            left, right = sentence_span(page_text, start, end, MAX_WINDOW_CHARS)
+            if right - left <= MAX_WINDOW_CHARS:
+                text = page_text[left:right]
+        if total + len(text) > MAX_EVIDENCE_CHARS:
+            continue
+        windows.append(Document(page_content=text, metadata={**anchor.metadata,
+            "chunk_orders": [doc.metadata["chunk_order"] for doc in selected]}))
+        covered.update(identity(doc) for doc in selected)
+        total += len(text)
+    return windows

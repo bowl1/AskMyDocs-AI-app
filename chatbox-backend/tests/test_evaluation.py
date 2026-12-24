@@ -100,6 +100,7 @@ def test_qa_diagnostics_record_real_search_inputs_without_changing_response(monk
     chain = MagicMock()
     chain.invoke.return_value = '{"answer":"Fact [C1]","citation_ids":["C1"]}'
     monkeypatch.setattr(qa, "get_chain", lambda name: chain)
+    monkeypatch.setattr(qa, "expand_context", lambda docs, *args: docs)
     trace = {}
     answer, sources = qa.answer_with_context("Question", "English", "Formal", "alice",
         retrieval_strategy="hybrid", diagnostics=trace)

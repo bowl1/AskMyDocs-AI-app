@@ -8,6 +8,11 @@ from langchain_runner import qa, summarize, vectorstore
 import main
 
 
+@pytest.fixture(autouse=True)
+def isolated_context(monkeypatch):
+    monkeypatch.setattr(qa, "expand_context", lambda docs, *args: docs)
+
+
 @pytest.fixture
 def evidence():
     return Document(page_content="Canopy is a clustering algorithm.", metadata={

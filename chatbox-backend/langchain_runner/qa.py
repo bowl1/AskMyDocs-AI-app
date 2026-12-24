@@ -2,7 +2,7 @@ import json
 import re
 import time
 from .chains import get_chain
-from .vectorstore import retrieve
+from .vectorstore import retrieve, expand_context
 
 REFUSAL = "I cannot find the answer in the provided documents."
 
@@ -36,6 +36,12 @@ def answer_with_context(question, language, style, session_id, document_ids=None
                                           for doc in docs]})
     if not docs:
         return REFUSAL, []
+    docs = expand_context(docs, session_id, document_ids)
+    if not docs:
+        return REFUSAL, []
+    if diagnostics is not None:
+        diagnostics["expanded_evidence"] = [{"source": doc.metadata["source"], "page": doc.metadata["page"],
+            "chunk_orders": doc.metadata.get("chunk_orders", []), "chars": len(doc.page_content)} for doc in docs]
     # C1 等是本次检索的临时引用标签，和向量库中持久化的文本块 ID 用途不同。
     evidence = {f"C{i}": doc for i, doc in enumerate(docs, 1)}
     # 页码来自入库元数据，与原文一起交给模型，避免要求模型猜测页码。
