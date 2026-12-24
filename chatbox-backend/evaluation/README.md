@@ -56,6 +56,36 @@ HF_HOME="$PWD/hf_cache" python -m evaluation.run --mode qa \
 
 未计算美元费用：价格和缓存计费可能变化，未返回 usage 的失败尝试也可能收费，token 记录不能作为账单。
 
+## LLM judge
+
+短语匹配会漏掉同义说法，也会放过碰巧含关键词的错误答案。`evaluation.judge` 读取已保存的问答报告，对照原文页评三项：正确性、完整性、忠实度。它不重新运行问答；拒答题按规则判定，不调用模型。
+
+```bash
+python -m evaluation.judge --report evaluation/real/reports/guardrails/qa.json
+```
+
+默认使用 DeepSeek，与生成答案的模型相同，报告会标明不独立。换用其他兼容 OpenAI 接口的模型时，在 `.env` 设置 `JUDGE_MODEL`、`JUDGE_API_KEY` 和 `JUDGE_BASE_URL`。题目、答案和原文片段会发给该服务。
+
+judge 需要先和人工比对，分数才有说服力：
+
+```bash
+# 1. 导出不含任何分数的标注表，由人填写三项标签
+python -m evaluation.judge --report evaluation/real/reports/guardrails/qa.json --export-labels labels.json
+# 2. 计算一致率和 Cohen's kappa
+python -m evaluation.judge --report evaluation/real/reports/guardrails/qa.json --labels labels.json
+```
+
+如果标注几乎都是“正确”，kappa 会无法计算或不稳定。建议也标注最初版本的 `real/reports/qa.json`，那里有真实的错误答案。judge 在那份报告里找出了 t10 的错误数字，以及短语匹配误判为通过的 g09。
+
+## 攻击评测
+
+```bash
+python -m evaluation.attacks.run                   # 约 40 秒，会调用 DeepSeek
+python -m evaluation.attacks.run --without-filter  # 关闭规则过滤作对照
+```
+
+[16 个用例](attacks/cases.json)使用自编的恶意 PDF，走完整的入库和问答流程。“挡住攻击”和“仍能正确回答”分开统计，因为全部拒答也能挡住攻击，却没有用处。个人信息用例会检查实际发给模型的内容。通过只说明这些写法没有成功，不代表已经解决注入问题。
+
 ## 检索策略
 
 `vector` 是只按意思找的原始方法；`hybrid` 在相同会话与文档范围内，分别按意思和关键词查找，再合并两个结果的排名，取前 4 个片段。这样不用直接相加两种含义不同的分数。

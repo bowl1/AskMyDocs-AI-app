@@ -1,0 +1,425 @@
+{
+  "report": "evaluation/real/reports/pdfium-extraction/qa.json",
+  "report_sha256": "22b76b2156ec8e25be4f26ac8c4f29db5d7ecaee7200bbbc170f887027e67962",
+  "created_at": "2026-12-24T22:43:30.796448+00:00",
+  "judge": {
+    "model": "deepseek-chat",
+    "independent_of_generator": false,
+    "prompt_version": "judge-v1"
+  },
+  "summary": {
+    "hybrid": {
+      "cases": 40,
+      "skipped": 0,
+      "correctness": {
+        "count": 40,
+        "correct": 40,
+        "partial": 0,
+        "incorrect": 0
+      },
+      "completeness": {
+        "count": 36,
+        "complete": 35,
+        "partial": 1,
+        "missing": 0
+      },
+      "faithfulness": {
+        "count": 36,
+        "faithful": 36,
+        "partial": 0,
+        "unfaithful": 0
+      }
+    }
+  },
+  "agreement": null,
+  "rows": [
+    {
+      "key": "hybrid/t01",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer states 400 independent small-scale turbines in Denmark, matching Section 3.1, and the cited passage explicitly supports both facts.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t02",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Section 3.2 states L = 24 one-hour steps and prediction of the next three time steps, so 24 hours input and 3 hours horizon. C8 supports this; C1 (Section 6.1) also gives L=24, H=3, though not Section 3.2.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t03",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited passage explicitly defines cv = std power/mean power and describes it as a standard normalised, dimensionless measure of dispersion capturing relative variability, matching the answer exactly.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t04",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer matches the reference exactly: Section 4.2 states the cluster label is used only for model assignment, not as input. The cited passage includes that sentence, so it is fully supported.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t05",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 1 lists wind direction as 'wind dir sin/cos', and the text confirms sine/cosine encoding to handle circularity. Both cited passages support the answer.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t06",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited appendix defines DRS as Double Roulette Selection, a probabilistic global initialization method, matching the Section 5.2 reference.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t07",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states that local centroids are weighted by sample counts per cluster, matching the formula and FedAvg analogy in the cited passage. It fully addresses the question and is supported by C1.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t08",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited passage from Section 6.3 explicitly states that FedAvg is used for parameter aggregation in all clusters, supporting every statement in the answer.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t09",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Section 7.1 states all random seeds are fixed at SEED=42, matching the answer and the cited passage.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t10",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Section 7.3 states silhouettebest ≥ 0.45 and forced split when |Cnode|/|X| > 0.7 (70%), matching the answer; the cited passage contains both rules.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t11",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 5 and the text state Cluster 1 (size 2) is excluded from forecasting as an anomaly group, matching the answer exactly.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t12",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 7 lists DRS-auto test MSE 0.0179 and R^2 0.699, matching the answer and the cited passage exactly.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t13",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 8 and the surrounding text confirm the 51-turbine subset and the centralized LSTM test RMSE of 0.078483; all cited passages support these statements.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t14",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 10 lists Cluster 3 MSE as 0.01609, matching the key point and the cited passage.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t15",
+      "strategy": "hybrid",
+      "reference_phrase_match": 0.0,
+      "correctness": "correct",
+      "completeness": "partial",
+      "faithfulness": "faithful",
+      "reason": "Section 6.2 hybrid LSTM–MLP is correctly described and supported by C1. Section 9.2's limitation (client drop-out, communication failures, variable data quality) is omitted and wrongly reported as not found.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/t16",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Both facts are correct: 3-step-ahead prediction and rolling re-clustering every four months. The cited passages support both statements, though the 3-step citation is from page 2 rather than Section 3.2.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g01",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately reproduces Article 12(1): concise, transparent, intelligible, easily accessible form, clear and plain language, writing/electronic/oral means. The cited passage contains the full Article 12(1) text, supporting every statement.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g02",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states the one-month standard period and the two-month extension, both supported by the cited passage from Article 12(3).",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g03",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states that responses are free of charge and that manifestly unfounded or excessive requests, particularly repetitive ones, may justify a reasonable fee or refusal, with the controller bearing the burden of proof. All cited passages support these statements.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g04",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited passage states Article 13(1) requires information to be provided at the time personal data are obtained, matching the answer exactly.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g05",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states the Article 13(2)(c) conditions and that withdrawal does not affect prior lawful processing; the cited passage contains the exact wording.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g06",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states Article 14(3)(a)'s deadline of one month, and the cited passage C3 contains that exact provision.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g07",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states that for further copies the controller may charge a reasonable fee based on administrative costs, matching Article 15(3) and the cited passage.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g08",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states Article 16's rights to rectification of inaccurate data without undue delay and completion of incomplete data, including via supplementary statement. The cited passage contains the full Article 16 text, supporting every statement.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g09",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited passage states paragraphs 1 and 2 do not apply where processing is necessary for the establishment, exercise or defence of legal claims, matching Article 17(3)(e). The answer is accurate and fully supported.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g10",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states that under Article 18(1)(a) the data subject may obtain restriction of processing while accuracy is verified, and the cited passage contains that exact provision.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g11",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer correctly states the Article 20(1) format as structured, commonly used and machine-readable, matching the cited passage and all key points.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g12",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states Article 21(2)-(3): the right to object at any time, including related profiling, and that personal data shall no longer be processed for direct marketing. The cited passage supports every statement.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g13",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states Article 22(3)'s safeguards: human intervention, expressing point of view, and contesting the decision, and the cited passage contains that text verbatim.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g14",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately quotes Article 23(2)(d) on safeguards against abuse or unlawful access or transfer and 23(2)(f) on storage periods and applicable safeguards, both supported by the cited passage.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g15",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Both Article 12(3) and Article 14(3)(a) set a one-month period, and the answer accurately quotes both provisions and the two-month extension. Cited passages C2 and C5 support every statement.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/g16",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer accurately states the Article 20(1) structured, commonly used, machine-readable format and the Article 22(3) safeguards of human intervention, expressing a point of view, and contesting the decision; both cited passages support these statements.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/h01",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Table 8 lists Centralized LSTM Test RMSE as 0.078483, matching the answer and both cited passages.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/h02",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The answer states the one-month deadline and the two-month extension, both directly supported by the cited Article 12(3) passage on page 2.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/z01",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "Section 7.3 states a silhouette-based split occurs when silhouettebest ≥ 0.45, matching the answer and the cited passage.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/z02",
+      "strategy": "hybrid",
+      "reference_phrase_match": 1.0,
+      "correctness": "correct",
+      "completeness": "complete",
+      "faithfulness": "faithful",
+      "reason": "The cited Article 12(3) text states the controller must respond without undue delay and within one month, with a possible two-month extension; the answer accurately reflects this.",
+      "graded_by": "model"
+    },
+    {
+      "key": "hybrid/n01",
+      "strategy": "hybrid",
+      "reference_phrase_match": null,
+      "correctness": "correct",
+      "graded_by": "rule"
+    },
+    {
+      "key": "hybrid/n02",
+      "strategy": "hybrid",
+      "reference_phrase_match": null,
+      "correctness": "correct",
+      "graded_by": "rule"
+    },
+    {
+      "key": "hybrid/n03",
+      "strategy": "hybrid",
+      "reference_phrase_match": null,
+      "correctness": "correct",
+      "graded_by": "rule"
+    },
+    {
+      "key": "hybrid/n04",
+      "strategy": "hybrid",
+      "reference_phrase_match": null,
+      "correctness": "correct",
+      "graded_by": "rule"
+    }
+  ]
+}
