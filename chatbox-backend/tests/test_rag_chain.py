@@ -129,7 +129,7 @@ def test_ingestion_metadata_and_empty_pdf(monkeypatch):
     reader = MagicMock()
     reader.is_encrypted = False
     reader.pages = [MagicMock()]
-    reader.pages[0].extract_text.return_value = "Evidence from page one."
+    monkeypatch.setattr(vectorstore, "extract_pages", lambda data: ["Evidence from page one."])
     monkeypatch.setattr(vectorstore, "PdfReader", lambda data: reader)
     monkeypatch.setattr(vectorstore, "list_documents", lambda session: [])
     store = MagicMock()
@@ -139,7 +139,7 @@ def test_ingestion_metadata_and_empty_pdf(monkeypatch):
     assert metadata["session_id"] == "alice"
     assert metadata["document_id"] == result["id"]
     assert metadata["page"] == 1
-    reader.pages[0].extract_text.return_value = ""
+    monkeypatch.setattr(vectorstore, "extract_pages", lambda data: [""])
     with pytest.raises(ValueError, match="No readable text"):
         vectorstore.add_pdf_to_vectorstore(b"%PDF-empty", "empty.pdf", "alice")
 

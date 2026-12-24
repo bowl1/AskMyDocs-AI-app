@@ -2,7 +2,7 @@
 import re
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-CHUNKING_VERSION = "anchors-800-tables-v2"
+CHUNKING_VERSION = "anchors-800-tables-v3"
 CONTEXT_VERSION = "sentence-windows-v2"
 HARD_LIMIT = 800
 

@@ -163,7 +163,7 @@ def run(args):
                            for path in sorted(folder.glob("*.py"))}
     report = {"mode": args.mode, "created_at": datetime.now(timezone.utc).isoformat(),
               "metadata": {"git_revision": revision, "python": platform.python_version(),
-                           "packages": {name: version(name) for name in ["chromadb", "langchain-community", "langchain-huggingface", "sentence-transformers", "pypdf", "pdfplumber"]},
+                           "packages": {name: version(name) for name in ["chromadb", "langchain-community", "langchain-huggingface", "sentence-transformers", "pypdf", "pypdfium2", "pdfplumber"]},
                            "embedding_model": "intfloat/e5-small-v2", "model": "deepseek-chat" if args.mode == "qa" else None,
                            "k": 4, "hybrid_candidate_k": 20, "rrf_constant": 60,
                            "pipeline": {"chunking": CHUNKING_VERSION, "context": CONTEXT_VERSION, "context_neighbor_radius": 1,

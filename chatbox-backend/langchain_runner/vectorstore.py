@@ -9,6 +9,7 @@ from pathlib import Path
 from langchain_core.documents import Document
 from pypdf import PdfReader
 from .chunking import CHUNKING_VERSION, sentence_span, split_page
+from .extraction import extract_pages
 from .tables import extract_tables
 
 PERSIST_DIRECTORY = os.getenv("DATA_DIR", "./chroma_db")
@@ -75,8 +76,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
                          "paragraph": paragraph, "chunk_order": index, "kind": kind,
                          "chunking_version": CHUNKING_VERSION})
 
-    for page_number, page in enumerate(reader.pages, 1):
-        text = page.extract_text() or ""
+    for page_number, text in enumerate(extract_pages(file_bytes), 1):
         for paragraph, content in enumerate(re.split(r"\n\s*\n", text), 1):
             for chunk in split_page(content):
                 add_chunk(chunk, page_number, paragraph, "text")
