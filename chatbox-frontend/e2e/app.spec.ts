@@ -1,0 +1,182 @@
+import { test, expect, type Page } from "@playwright/test";
+import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+const recorded = JSON.parse(
+  readFileSync(new URL("./recorded-answer.json", import.meta.url), "utf8"),
+);
+
+// UI transport fixtures replay an existing real-PDF evaluation. They are NOT new QA scores.
+const sample = resolve(
+  "../chatbox-backend/evaluation/real/documents/gdpr-data-subject-rights-excerpt-en.pdf",
+);
+const document = {
+  id: "sample",
+  name: "gdpr-rights-sample.pdf",
+  chunks: 45,
+  pages: 9,
+};
+const frame = (kind: string, value: unknown) =>
+  `event: ${kind}\ndata: ${JSON.stringify(value)}\n\n`;
+async function setup(page: Page) {
+  let uploaded = false;
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/sessions")
+      return route.fulfill({ json: { token: "browser-test-session" } });
+    if (path === "/api/documents")
+      return route.fulfill({ json: { documents: uploaded ? [document] : [] } });
+    if (path === "/api/samples/gdpr.pdf")
+      return route.fulfill({ path: sample, contentType: "application/pdf" });
+    if (path === "/api/upload_pdf") {
+      uploaded = true;
+      return route.fulfill({ json: { ...document, duplicate: false } });
+    }
+    if (path === "/api/write/stream")
+      return route.fulfill({
+        contentType: "text/event-stream",
+        body:
+          frame("status", { phase: "checking" }) +
+          frame("claim", { text: recorded.answer, sources: recorded.sources }) +
+          frame("done", { reply: recorded.answer, sources: recorded.sources }),
+      });
+    return route.fulfill({
+      status: 404,
+      json: { detail: "Unknown test route" },
+    });
+  });
+  await page.goto("/");
+}
+
+test("sample upload, answer, citation passage and restored history", async ({
+  page,
+}) => {
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill(recorded.question);
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(
+    page.getByText("Answer complete.", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: `Open source ${recorded.sources[0].id}` })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("region", {
+      name: `Source ${recorded.sources[0].id} passage`,
+    }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/answer-with-source.png",
+    fullPage: true,
+  });
+  await page.reload();
+  await expect(
+    page.getByText(recorded.question, { exact: true }),
+  ).toBeVisible();
+});
+
+test("stop leaves no completed assistant message", async ({ page }) => {
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  await page.route("**/api/write/stream", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route
+      .fulfill({
+        contentType: "text/event-stream",
+        body: frame("done", {
+          reply: recorded.answer,
+          sources: recorded.sources,
+        }),
+      })
+      .catch(() => {});
+  });
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill(recorded.question);
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Stopped.");
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("askmydocs-history") || "[]"),
+    ),
+  ).toEqual([]);
+});
+
+test("interrupted answer and server errors are visible", async ({ page }) => {
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  await page.route("**/api/write/stream", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body: frame("status", { phase: "checking" }),
+    }),
+  );
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill(recorded.question);
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("connection closed");
+  await page.route("**/api/write/stream", (route) =>
+    route.fulfill({
+      status: 429,
+      json: { detail: "Daily session quota reached (30 operations)." },
+    }),
+  );
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("quota reached");
+});
+
+test("small screen layout and expired session clear old evidence", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page);
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByText("gdpr-rights-sample.pdf (45 chunks)"),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Question", exact: true })
+    .fill(recorded.question);
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(
+    page.getByText("Answer complete.", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.route("**/api/write/stream", (route) =>
+    route.fulfill({ status: 401, json: { detail: "Session expired." } }),
+  );
+  await page.getByRole("button", { name: "Ask question", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("session expired");
+  await expect(page.getByTestId("main-reply")).toHaveCount(0);
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("askmydocs-history") || "[]"),
+    ),
+  ).toEqual([]);
+});

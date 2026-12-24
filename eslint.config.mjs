@@ -9,10 +9,15 @@ import prettier from "eslint-config-prettier";
 
 export default [
   // 构建产物不参与检查
-  { ignores: ["**/dist/**"] },
+  { ignores: ["**/dist/**", "**/playwright-report/**", "**/test-results/**"] },
 
   // 基础 JS 推荐规则
   js.configs.recommended,
+
+  {
+    files: ["chatbox-frontend/e2e/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 
   // TypeScript + React 文件
   {
@@ -41,8 +46,8 @@ export default [
       ...react.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-explicit-any": "off",
-       "react/react-in-jsx-scope": "off",
-       "react/prop-types": "off",
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off",
     },
     settings: {
       react: {
