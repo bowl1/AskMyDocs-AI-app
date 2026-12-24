@@ -1,19 +1,11 @@
 #!/bin/sh
-
-echo "🎨 Running frontend format & lint..."
-cd chatbox-frontend  || exit 1
-npm run format
-npm run lint
-
-echo "🧪 Running backend tests..."
-cd ../chatbox-backend || exit 1
-ARCH_PREFIX=""
-if command -v arch >/dev/null 2>&1 && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then
-  ARCH_PREFIX="arch -arm64"
+set -e
+# Check only: committing must not silently rewrite unrelated files.
+npm run lint --prefix chatbox-frontend
+npm run build --prefix chatbox-frontend
+cd chatbox-backend
+if [ "$(uname -s)" = Darwin ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
+  arch -arm64 .venv/bin/python -m pytest -q
+else
+  .venv/bin/python -m pytest -q
 fi
-
-$ARCH_PREFIX /bin/bash -lc '
-  source .venv/bin/activate
-  export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-  pytest
-'
