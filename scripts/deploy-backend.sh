@@ -6,8 +6,12 @@ image="$1"
 container="${DEPLOY_CONTAINER:-chatbox-backend}"
 data_volume="${DEPLOY_DATA_VOLUME:-chatbox-data}"
 model_volume="${DEPLOY_MODEL_VOLUME:-chatbox-models}"
-bind="${DEPLOY_BIND:-8000:8000}"
-wait_seconds="${DEPLOY_WAIT_SECONDS:-60}"
+# Loopback only: the host nginx terminates HTTPS and is the single public entry.
+bind="${DEPLOY_BIND:-127.0.0.1:8000:8000}"
+# Keep a runaway upload from taking the host down; the remainder spills into swap.
+memory="${DEPLOY_MEMORY:-700m}"
+memory_swap="${DEPLOY_MEMORY_SWAP:-1700m}"
+wait_seconds="${DEPLOY_WAIT_SECONDS:-180}"
 [[ "$wait_seconds" =~ ^[0-9]+$ ]] || { echo 'Invalid readiness timeout.' >&2; exit 1; }
 env_file="$2"
 [[ -f "$env_file" ]] || { echo 'Missing environment file.' >&2; exit 1; }
@@ -21,6 +25,9 @@ docker volume create "$model_volume" >/dev/null
 run_image() {
   docker run -d --restart unless-stopped --name "$container" \
     --env-file "$env_file" -e DATA_DIR=/data -e HF_HOME=/cache/huggingface \
+    -e FORWARDED_ALLOW_IPS="${DEPLOY_PROXY_IPS:-172.16.0.0/12}" \
+    --memory "$memory" --memory-swap "$memory_swap" \
+    --log-opt max-size=10m --log-opt max-file=3 \
     -v "$data_volume:/data" -v "$model_volume:/cache/huggingface" -p "$bind" "$1" >/dev/null
 }
 ready() {

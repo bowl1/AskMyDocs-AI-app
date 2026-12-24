@@ -50,6 +50,20 @@ CI 会运行后端隔离测试、前端检查和浏览器交互测试，并构�
 
 部署工作流改为手动触发，先重新运行前后端检查，再进入 `production` 环境。第一次使用需准备 `/opt/askmydocs` Git 仓库及 `/etc/askmydocs/backend.env`，该文件由管理员写入密钥和 `CORS_ORIGINS`，权限设为 600；不能提交到仓库。GitHub Secrets 只保存 `EC2_HOST`、`EC2_SSH_KEY`。可在 GitHub 给 `production` 配置环境审核人。
 
+`backend.env` 至少包含：
+
+```bash
+DEEPSEEK_API_KEY=...
+CORS_ORIGINS=https://askmydocument.vercel.app
+DAILY_LIMIT=200
+```
+
+`DAILY_LIMIT` 是全站每个 UTC 日的付费额度：提问计 1 次，摘要计 10 次，上传不计。它限制的是次数，不是金额；携带很长历史的提问会更贵，因此 DeepSeek 账户仍应只保留小额余额。
+
+外部请求只经过主机 nginx（配置见 `deploy/nginx-askmydocs.conf`）：它负责 HTTPS，并用访客的真实地址覆盖 `X-Forwarded-For`。容器只监听 `127.0.0.1:8000`，且只信任来自 Docker 网桥的转发头，所以每小时新建会话的限制按访客 IP 计算。部署脚本默认限制容器使用 700 MB 内存，超出部分最多使用 1000 MB 交换空间，可用 `DEPLOY_MEMORY` 和 `DEPLOY_MEMORY_SWAP` 调整。
+
+Vercel 构建时由 `chatbox-frontend/vercel.json` 写入后端地址；更换服务器 IP 时，需要同时修改该文件和 nginx 配置，并重新签发证书。
+
 构建使用提交 SHA 作为镜像标签。`scripts/deploy-backend.sh IMAGE ENV_FILE` 在构建成功后才替换旧容器，保留 `chatbox-backend:previous`，等待容器健康；失败时恢复旧镜像并重新检查。手动回滚也可以运行：
 
 ```bash
