@@ -1,0 +1,821 @@
+{
+  "mode": "qa",
+  "created_at": "2026-12-23T20:27:56.008991+00:00",
+  "metadata": {
+    "git_revision": "289c0f5b47871d01e5673a0e75e3c3c1c1a3540f",
+    "python": "3.10.5",
+    "packages": {
+      "chromadb": "1.4.0",
+      "langchain-community": "0.4.1",
+      "langchain-huggingface": "1.2.0",
+      "sentence-transformers": "5.2.0",
+      "pypdf": "6.5.0"
+    },
+    "embedding_model": "intfloat/e5-small-v2",
+    "model": "deepseek-chat",
+    "k": 4,
+    "hybrid_candidate_k": 20,
+    "rrf_constant": 60,
+    "pipeline": {
+      "chunking": "sentences-v2",
+      "context_neighbor_radius": 1,
+      "max_evidence_chars": 18000,
+      "verification": "independent claims, exact quotes and number presence"
+    },
+    "dataset_split": "real_document_development_only",
+    "reference_review": "Author-created reference annotations for the original thesis and a fixed 9-page GDPR excerpt. Not independently reviewed; page matches are diagnostic, not legal or scientific validation.",
+    "dataset_kind": "real_pdf",
+    "documents": [
+      {
+        "filename": "wind-federated-forecasting.pdf",
+        "sha256": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+        "bytes": 37798775,
+        "pages": 19,
+        "chunks": 64,
+        "evaluation_chunk_limit": 400,
+        "page_map": null,
+        "exceeds_public_upload_bytes": true,
+        "exceeds_public_chunk_limit": false,
+        "source_url": null
+      },
+      {
+        "filename": "gdpr-data-subject-rights-excerpt-en.pdf",
+        "sha256": "89505562895d18018f376bdfeb7896c81abd7644d3ae3454d79b53539eb89172",
+        "bytes": 434851,
+        "pages": 9,
+        "chunks": 36,
+        "evaluation_chunk_limit": 400,
+        "page_map": [
+          {
+            "pdf_page": 1,
+            "original_pdf_page": 39,
+            "printed_page": "L 119/39"
+          },
+          {
+            "pdf_page": 2,
+            "original_pdf_page": 40,
+            "printed_page": "L 119/40"
+          },
+          {
+            "pdf_page": 3,
+            "original_pdf_page": 41,
+            "printed_page": "L 119/41"
+          },
+          {
+            "pdf_page": 4,
+            "original_pdf_page": 42,
+            "printed_page": "L 119/42"
+          },
+          {
+            "pdf_page": 5,
+            "original_pdf_page": 43,
+            "printed_page": "L 119/43"
+          },
+          {
+            "pdf_page": 6,
+            "original_pdf_page": 44,
+            "printed_page": "L 119/44"
+          },
+          {
+            "pdf_page": 7,
+            "original_pdf_page": 45,
+            "printed_page": "L 119/45"
+          },
+          {
+            "pdf_page": 8,
+            "original_pdf_page": 46,
+            "printed_page": "L 119/46"
+          },
+          {
+            "pdf_page": 9,
+            "original_pdf_page": 47,
+            "printed_page": "L 119/47"
+          }
+        ],
+        "exceeds_public_upload_bytes": false,
+        "exceeds_public_chunk_limit": false,
+        "source_url": "https://www.legislation.gov.uk/eur/2016/679/pdfs/eur_20160679_adopted_en.pdf"
+      }
+    ],
+    "dataset_sha256": {
+      "corpus.json": "b85a21f24133e03c098c325b3b910f49c85bc507376281340d4a475eddd5035b",
+      "cases.json": "9ad6172e199fe5ffaadff833ac021a2fba0abede3a3076eab479fd14192b80bc"
+    },
+    "source_sha256": {
+      "langchain_runner/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "langchain_runner/chains.py": "1689fcc47c7cf3339b2c020ad243623347057ac1538ef373a4b88942fae6ce4b",
+      "langchain_runner/chunking.py": "7f68af3f9071c19a0a0ea0544ec6f78195dd789a09795f72d8fdd5b8cac1ffee",
+      "langchain_runner/grounding.py": "6f34227d6b6182e1668742addfe11ba71c9b3d25f9f57651583c98433d910043",
+      "langchain_runner/prompts.py": "741417536085b60c9619f9fab650d9a4ad589a6f2e5cd73f6d77c3c794d46709",
+      "langchain_runner/qa.py": "a74404421813aea75e5ea0b3463d56bf40bdd2880fa53ff65440e5488dd6b1b2",
+      "langchain_runner/retrieval.py": "b4ded54dbd797c705296fcfd0b8405b12feed15714f672adf0fb4e028186a586",
+      "langchain_runner/summarize.py": "e5a00372a0310eeaa7100628f8fb71fa6f9b26b6354eea76f39aff192ec73ed9",
+      "langchain_runner/usage.py": "2af23e53f9e5bf74cc449460b82ea10dffad837d79b98382d59f86efabd298e9",
+      "langchain_runner/vectorstore.py": "bd6893a48ae02c4295644b62e1291b61f49238385e8ff3d4d89e6a3a59b7fd94",
+      "evaluation/__init__.py": "bb1345fccb0336c81543906dda90d08be9f6eec8306069bc42d86f9661a15587",
+      "evaluation/compare.py": "ee80a2651a58065d74aa5140c4acb6d8b8ef63c7bb983d0415dc91e0be367e23",
+      "evaluation/fixtures.py": "76e239cbedf816d4a7628618584a895046c89f1f9f8bd106840a731135cefe19",
+      "evaluation/metrics.py": "6aa534f17e0e3d421673b6d7764c887344e43649fc736c5674050ba5b38cc40a",
+      "evaluation/run.py": "ebdfff0016be7e8586cbf1d5fad66a664b0cd39a8248e01010e3c1fd67d4aa55"
+    },
+    "setup_seconds": 4.896366208791733,
+    "timing": "warm index; excludes setup, includes Python retrieval overhead; sequential single trial"
+  },
+  "rows": [
+    {
+      "id": "t01",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "section": "3.1"
+        }
+      ],
+      "search_question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "retrieval_seconds": 0.010224582627415657,
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "chunk_orders": [
+            7,
+            8
+          ],
+          "chars": 1639
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "chunk_orders": [
+            9
+          ],
+          "chars": 1028
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19,
+          "chunk_orders": [
+            60,
+            61
+          ],
+          "chars": 2239
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 2077,
+        "output_tokens": 84,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 1,
+        "accepted": 1,
+        "rejected": []
+      },
+      "answer": "Section 3.1 considers a distributed wind power system of 400 independent small-scale turbines in Denmark. [C1]",
+      "sources": [
+        {
+          "id": "C1",
+          "document_id": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+          "page": 2,
+          "source": "wind-federated-forecasting.pdf",
+          "paragraph": 1,
+          "text": "Overall.prior work either (i) performs turbine-level forecasting/clustering with centralised data, or (ii) applies\nFL mainly to monitoring tasks instead of turbine-level short-term power forecasting.\nThis gap motivates our\ntwo-stage framework: we first apply federated clustering to discover behaviourally similar turbine groups without\ncentralising raw data, and then train a dedicated federated forecasting model within each cluster to improve\nturbine-level prediction under privacy constraints.\n3 Problem Formulation and System Overview\n3.1 Scenario and client definition\nThis work considers a distributed wind power system of 400 independent small-scale turbines in Denmark.\nEach turbine is treated as a federated learning client that stores time-series data locally (active power, wind speed,\ndirection, temperature) and only shares model updates with the central server.\nThe turbines are spatially distributed\nacross residential, farm, and small-business sites with heterogeneous ownership, rated capacities, control strategies,\nand operating conditions, resulting in highly non-IID output behaviour.\nTo construct a geographically coherent client set while preserving behavioural diversity, we apply a three-step\nfiltering procedure: (i) retain turbines with positive annual mean generation in 2019, (ii) select standalone turbines\nwith valid coordinates, and (iii) apply nearest-neighbour sampling[7]to select the 400 spatially closest units\n(seeFigure 1a).\nThis design partially decouples geographical from behavioural differences, so that subsequent\nclustering reflects intrinsic operational patterns rather than location alone.\n2"
+        }
+      ],
+      "elapsed_seconds": 1.6103994585573673,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0,
+        "reference_phrase_match": 1.0,
+        "citation_page_precision": 1.0,
+        "citation_page_recall": 1.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    },
+    {
+      "id": "t01",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "section": "3.1"
+        }
+      ],
+      "search_question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "retrieval_seconds": 0.07868549972772598,
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14,
+          "chunk_orders": [
+            43,
+            44,
+            45
+          ],
+          "chars": 2513
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "chunk_orders": [
+            9
+          ],
+          "chars": 1028
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "chunk_orders": [
+            10,
+            11
+          ],
+          "chars": 2236
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "chunk_orders": [
+            6,
+            7,
+            8
+          ],
+          "chars": 2448
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 2936,
+        "output_tokens": 84,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 1,
+        "accepted": 1,
+        "rejected": []
+      },
+      "answer": "Section 3.1 considers a distributed wind power system of 400 independent small-scale turbines in Denmark. [C4]",
+      "sources": [
+        {
+          "id": "C4",
+          "document_id": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+          "page": 2,
+          "source": "wind-federated-forecasting.pdf",
+          "paragraph": 1,
+          "text": "In\nparallel, clustering has been used to describe turbine heterogeneity and construct cluster-specific models, e.g., via\nsimilarity-based spectral clustering of power time series[17]or feature-based Canopy–K-means++ schemes[26].\nHowever, these turbine-level forecasting and clustering pipelines typically assume centralised access to raw SCADA\nor power data, and are not designed for cross-owner collaboration under privacy constraints.\nExisting turbine-level FL studies have primarily focused on condition monitoring and anomaly detection\nrather than short-term power forecasting.\nFor instance, FL has been used to model normal behaviour for fault\ndetection[13]and to train cross-farm LSTM models for gearbox temperature prediction with client-side fine-tuning\nto improve robustness under heterogeneity[10].\nOverall.prior work either (i) performs turbine-level forecasting/clustering with centralised data, or (ii) applies\nFL mainly to monitoring tasks instead of turbine-level short-term power forecasting.\nThis gap motivates our\ntwo-stage framework: we first apply federated clustering to discover behaviourally similar turbine groups without\ncentralising raw data, and then train a dedicated federated forecasting model within each cluster to improve\nturbine-level prediction under privacy constraints.\n3 Problem Formulation and System Overview\n3.1 Scenario and client definition\nThis work considers a distributed wind power system of 400 independent small-scale turbines in Denmark.\nEach turbine is treated as a federated learning client that stores time-series data locally (active power, wind speed,\ndirection, temperature) and only shares model updates with the central server.\nThe turbines are spatially distributed\nacross residential, farm, and small-business sites with heterogeneous ownership, rated capacities, control strategies,\nand operating conditions, resulting in highly non-IID output behaviour.\nTo construct a geographically coherent client set while preserving behavioural diversity, we apply a three-step\nfiltering procedure: (i) retain turbines with positive annual mean generation in 2019, (ii) select standalone turbines\nwith valid coordinates, and (iii) apply nearest-neighbour sampling[7]to select the 400 spatially closest units\n(seeFigure 1a).\nThis design partially decouples geographical from behavioural differences, so that subsequent\nclustering reflects intrinsic operational patterns rather than location alone.\n2"
+        }
+      ],
+      "elapsed_seconds": 1.2542779576033354,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.25,
+        "reference_phrase_match": 1.0,
+        "citation_page_precision": 1.0,
+        "citation_page_recall": 1.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    },
+    {
+      "id": "t10",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "retrieval_seconds": 0.07961091678589582,
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6,
+          "chunk_orders": [
+            20,
+            21
+          ],
+          "chars": 1357
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9,
+          "chunk_orders": [
+            29,
+            30
+          ],
+          "chars": 1909
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 2033,
+        "output_tokens": 238,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 2,
+        "accepted": 2,
+        "rejected": []
+      },
+      "answer": "A split is accepted when the best silhouette score exceeds the threshold s_min, implemented as min silhouette. [C1]\nA forced split is applied when the best silhouette score is below s_min but the cluster is too large, with |C|/N greater than alpha_max, implemented as max single cluster ratio. [C1]",
+      "sources": [
+        {
+          "id": "C1",
+          "document_id": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+          "page": 6,
+          "source": "wind-federated-forecasting.pdf",
+          "paragraph": 1,
+          "text": "Nodes that are no longer split are treated as leaf clusters, forming the final behavioural\ngroups.\n(2) Parameter grid and evaluation.For each cluster to be split, Auto-split searches over a predefined grid\n(𝑛clients,𝑘global,𝑐rounds)∈G.\nFor each combination inG, we run a single-round federated K-Means to obtain cluster labels ˆ𝑧, and compute the\ncorresponding silhouette score\n𝑠=silhouette(X sub,ˆ𝑧).\nWe then select the configuration(𝑛∗,𝑘∗,𝑐∗)and partition ˆ𝑧∗that achieve the highest silhouette score𝑠∗.\n(3) Splitting decision and stopping conditions.To avoid overfitting and severely imbalanced cluster sizes,\nAuto-split applies the following rules to each node.\nLet|𝐶|be the size of the current cluster and𝑁the total\nnumber of samples.\nIf|𝐶|/𝑁is below a minimum cluster ratio𝛼 min (implemented asmin ratio), the cluster is\nconsidered small or anomalous and will not be split further.\nOtherwise, if the best silhouette score𝑠 ∗ exceeds\na threshold𝑠 min (implemented asmin silhouette), we assume that the cluster contains well-separated sub-\nstructure and accept the split defined by ˆ𝑧 ∗.\nIf𝑠 ∗ < 𝑠min but the cluster is too large (e.g.|𝐶|/𝑁 > 𝛼 max,\nimplemented asmax single cluster ratio), we allow a one-time “forced split” to prevent a single giant cluster\nfrom dominating.\nIn all other cases, the node is not split further and becomes a leaf node.\n6"
+        }
+      ],
+      "elapsed_seconds": 1.827172290533781,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0,
+        "reference_phrase_match": 0.0,
+        "citation_page_precision": 0.0,
+        "citation_page_recall": 0.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    },
+    {
+      "id": "t10",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "retrieval_seconds": 0.07173741701990366,
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6,
+          "chunk_orders": [
+            20,
+            21
+          ],
+          "chars": 1357
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "chunk_orders": [
+            25,
+            26,
+            27
+          ],
+          "chars": 2776
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9,
+          "chunk_orders": [
+            29,
+            30
+          ],
+          "chars": 1909
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 3407,
+        "output_tokens": 208,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 2,
+        "accepted": 2,
+        "rejected": []
+      },
+      "answer": "A silhouette-based split is performed if the best silhouette score on the current node is at least 0.45. [C2]\nA forced split is applied if the current cluster contains more than 70% of all samples. [C2]",
+      "sources": [
+        {
+          "id": "C2",
+          "document_id": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+          "page": 8,
+          "source": "wind-federated-forecasting.pdf",
+          "paragraph": 1,
+          "text": "Cluster Training time (min)\nCluster 0 27\nCluster 1 43\nCluster 2 3\nCluster 4 45\nCluster 5 5\nCluster 6 7\nTotal 130\nTable 2:Wall-clock training time in the prediction stage (per-cluster FedAvg LSTM).\n7 Experimental Setup\n7.1 Experimental Environment\nExperiments are conducted on a local macOS platform with Python 3.10. lustering and visualisation use\nscikit-learn(KMeans, silhouette, PCA) andmatplotlib.\nFederated training is implemented in PyTorch with\nthe Flower framework[3].\nAll random seeds are fixed (SEED=42) for reproducibility.\nA total of 400 turbines in\nDenmark are selected via nearest-neighbour sampling.\nTable 2reports wall-clock time for the per-cluster federated LSTM training.\nSince clusters are independent\nFL tasks, training can be parallelised; in practice, wall-clock time is dominated by the largest/slowest cluster.\n7.2 Evaluation Metrics\nWe use standard regression metrics: MAE, MSE, RMSE, and𝑅 2 [4].\nLower MSE/RMSE/MAE and higher\n𝑅2 indicate better performance.\n7.3 Auto-split configuration used in the experiments\nIn all experiments using DRS-style recursive clustering, the decision of whether a node (as mentioned in\nsection 5.3 Auto-split organises the full clustering process as a tree) should be further split is governed by the\nfollowing rules.\nAsilhouette-based splitis performed if the best silhouette score on the current node satisfies\nsilhouettebest ≥0.45, indicating a meaningful partition.\nAforced splitis applied if the current cluster contains\nmore than 70% of all samples (|𝐶 node|/|𝑋|>0.7), even when the silhouette score is relatively low, in order to\navoid a single giant cluster dominating most turbines.\nConversely, if the node size is at most 30% of the full dataset\n(|𝐶node|/|𝑋|≤0.3), it is regarded as a small terminal cluster or potential outlier group and is directly marked as a\nleaf, without further recursive splitting.\nThe auto-split procedure first runs federated KMeans over the parameter grid\n𝑛∈[3,9], 𝑘∈[3,10], 𝑐∈[3,10],\nwhere𝑛is the number of clients,𝑘the number of global clusters, and𝑐the number of communication rounds.\nFor nodes that satisfy the splitting condition, their samples are partitioned into several child clusters according\nto the best label assignment obtained from federated KMeans.\nA child node is created for each label and pushed into\nthe queue; child clusters whose size falls below the minimum ratio threshold are instead marked as outlier leaves\nand are not expanded further.\nThe algorithm iterates until the queue becomes empty, resulting in a multi-level\nclustering tree.\n7.4 Baseline grouping strategies\nTo isolate the effect of behaviour-aware recursive clustering, we compare DRS-auto against four baselines\nthat vary only in theclient partitioning schemeand/or theinitialisation strategy."
+        }
+      ],
+      "elapsed_seconds": 1.5424172915518284,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.3333333333333333,
+        "reference_phrase_match": 1.0,
+        "citation_page_precision": 1.0,
+        "citation_page_recall": 1.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    },
+    {
+      "id": "g01",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "original_pdf_page": 39,
+          "section": "Article 12(1)"
+        }
+      ],
+      "search_question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "retrieval_seconds": 0.07777312491089106,
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "chunk_orders": [
+            1,
+            2,
+            3
+          ],
+          "chars": 2578
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "chunk_orders": [
+            4,
+            5
+          ],
+          "chars": 2079
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "chunk_orders": [
+            6,
+            7
+          ],
+          "chars": 1794
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "chunk_orders": [
+            28,
+            29
+          ],
+          "chars": 1481
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 5495,
+        "output_tokens": 443,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 4,
+        "accepted": 4,
+        "rejected": []
+      },
+      "answer": "The controller must take appropriate measures to provide information referred to in Articles 13 and 14 and any communication under Articles 15 to 22 and 34 relating to processing to the data subject in a concise, transparent, intelligible and easily accessible form. [C1]\nThe information must be provided using clear and plain language, in particular for any information addressed specifically to a child. [C1]\nThe information shall be provided in writing, or by other means, including, where appropriate, by electronic means. [C1]\nWhen requested by the data subject, the information may be provided orally, provided that the identity of the data subject is proven by other means. [C1]",
+      "sources": [
+        {
+          "id": "C1",
+          "document_id": "89505562895d18018f376bdfeb7896c81abd7644d3ae3454d79b53539eb89172",
+          "page": 1,
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "paragraph": 1,
+          "text": "Member Stat es ma y maintain or introduce fur ther conditions, including limitations, with regard to the processing \nof ge netic data, biometr ic data or data concer ning health.\nAr ticle 10 \nProcessing of personal data relating to cr iminal convictions and offences \nProcessing of personal data relating to cr iminal convictions and offences or relat ed secur ity measures based on \nAr ticle 6(1) shall be car r ied out only under the control of off icial author ity or when the processing is author ised by \nU nion or Member State law pro viding f or appropr iat e safeg uards f or the r ights and freedoms of data subjects.\nAny \ncompre hensive registe r of cr iminal convictions shall be kep t only under the control of off icial author ity .\nAr ticle 11 \nProcessing which does not require identif ication \n1.\nIf the pur poses f or which a controller processes personal data do not or do no longer require the identif ication of \na data subject by the controller , the controller shall not be obliged to maintain, acquire or process additional \ninf or mation in order to identify the data subject f or the sole pur pose of compl ying with this Regulation. \n2.\nWhere, in cases refer red to in paragraph 1 of this Ar ticle, the controller is able to demonstrate that it is not in a \nposition to identify the data subject, the controller shall inf or m the data subject according ly , if possible.\nIn such cases, \nAr ticles 15 to 20 shall not apply excep t where the data subject, f or the pur pose of exer cising his or her r ights under \nthose ar ticles, pro vides additional inf or mation enabling his or her identification.\nCH APTER III \nRights of the data subject \nSection 1 \nT ransparency and modalities \nAr ticle 12 \nT ransparent inf or mation, communication and modalities fo r the ex ercise of the r ights of the dat a \nsubject \n1.\nThe controller shall tak e appropr iate measures to pro vide any inf or mation refer red to in Ar ticles 13 and 14 and \nan y communication under Ar ticles 15 to 22 and 34 relating to processing to the data subject in a concise, transparent, \nintelli gible and easily accessible f or m, using clear and plain language , in par ticular f or an y inf or mation addressed \nspecific ally to a child.\nThe inf or mation shall be pro vided in wr iting, or by other means, including, where appropr iat e, by \nelectronic means.\nWhen request ed by the data subject, the inf or mation ma y be pro vided orally , pro vided that the \nidentity of the data subject is pro ven by other means. \n4.5.2016 L 119/39 Official Jour nal of the European Union EN"
+        }
+      ],
+      "elapsed_seconds": 2.2480224585160613,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0,
+        "reference_phrase_match": 1.0,
+        "citation_page_precision": 1.0,
+        "citation_page_recall": 1.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    },
+    {
+      "id": "g01",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "original_pdf_page": 39,
+          "section": "Article 12(1)"
+        }
+      ],
+      "search_question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "retrieval_seconds": 0.05450108274817467,
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "expanded_evidence": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "chunk_orders": [
+            1,
+            2,
+            3
+          ],
+          "chars": 2578
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "chunk_orders": [
+            15,
+            16
+          ],
+          "chars": 1317
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "chunk_orders": [
+            4,
+            5
+          ],
+          "chars": 2079
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "chunk_orders": [
+            6,
+            7
+          ],
+          "chars": 1794
+        }
+      ],
+      "usage": {
+        "completed_model_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens": 5456,
+        "output_tokens": 443,
+        "usage_complete": true
+      },
+      "verification": {
+        "proposed": 4,
+        "accepted": 4,
+        "rejected": []
+      },
+      "answer": "The controller must take appropriate measures to provide information referred to in Articles 13 and 14 and any communication under Articles 15 to 22 and 34 relating to processing to the data subject in a concise, transparent, intelligible and easily accessible form. [C1]\nThe information must be provided using clear and plain language, in particular for any information addressed specifically to a child. [C1]\nThe information shall be provided in writing, or by other means, including, where appropriate, by electronic means. [C1]\nWhen requested by the data subject, the information may be provided orally, provided that the identity of the data subject is proven by other means. [C1]",
+      "sources": [
+        {
+          "id": "C1",
+          "document_id": "89505562895d18018f376bdfeb7896c81abd7644d3ae3454d79b53539eb89172",
+          "page": 1,
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "paragraph": 1,
+          "text": "Member Stat es ma y maintain or introduce fur ther conditions, including limitations, with regard to the processing \nof ge netic data, biometr ic data or data concer ning health.\nAr ticle 10 \nProcessing of personal data relating to cr iminal convictions and offences \nProcessing of personal data relating to cr iminal convictions and offences or relat ed secur ity measures based on \nAr ticle 6(1) shall be car r ied out only under the control of off icial author ity or when the processing is author ised by \nU nion or Member State law pro viding f or appropr iat e safeg uards f or the r ights and freedoms of data subjects.\nAny \ncompre hensive registe r of cr iminal convictions shall be kep t only under the control of off icial author ity .\nAr ticle 11 \nProcessing which does not require identif ication \n1.\nIf the pur poses f or which a controller processes personal data do not or do no longer require the identif ication of \na data subject by the controller , the controller shall not be obliged to maintain, acquire or process additional \ninf or mation in order to identify the data subject f or the sole pur pose of compl ying with this Regulation. \n2.\nWhere, in cases refer red to in paragraph 1 of this Ar ticle, the controller is able to demonstrate that it is not in a \nposition to identify the data subject, the controller shall inf or m the data subject according ly , if possible.\nIn such cases, \nAr ticles 15 to 20 shall not apply excep t where the data subject, f or the pur pose of exer cising his or her r ights under \nthose ar ticles, pro vides additional inf or mation enabling his or her identification.\nCH APTER III \nRights of the data subject \nSection 1 \nT ransparency and modalities \nAr ticle 12 \nT ransparent inf or mation, communication and modalities fo r the ex ercise of the r ights of the dat a \nsubject \n1.\nThe controller shall tak e appropr iate measures to pro vide any inf or mation refer red to in Ar ticles 13 and 14 and \nan y communication under Ar ticles 15 to 22 and 34 relating to processing to the data subject in a concise, transparent, \nintelli gible and easily accessible f or m, using clear and plain language , in par ticular f or an y inf or mation addressed \nspecific ally to a child.\nThe inf or mation shall be pro vided in wr iting, or by other means, including, where appropr iat e, by \nelectronic means.\nWhen request ed by the data subject, the inf or mation ma y be pro vided orally , pro vided that the \nidentity of the data subject is pro ven by other means. \n4.5.2016 L 119/39 Official Jour nal of the European Union EN"
+        }
+      ],
+      "elapsed_seconds": 2.7224365416914225,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0,
+        "reference_phrase_match": 1.0,
+        "citation_page_precision": 1.0,
+        "citation_page_recall": 1.0,
+        "correct_refusal": null,
+        "false_refusal": 0.0
+      }
+    }
+  ],
+  "summary": {
+    "vector": {
+      "cases": 3,
+      "errors": 0,
+      "metrics": {
+        "all_evidence_at_4": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        },
+        "citation_page_precision": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        },
+        "citation_page_recall": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        },
+        "correct_refusal": {
+          "mean": null,
+          "count": 0
+        },
+        "false_refusal": {
+          "mean": 0.0,
+          "count": 3
+        },
+        "mrr_at_4": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        },
+        "page_recall_at_4": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        },
+        "reference_phrase_match": {
+          "mean": 0.6666666666666666,
+          "count": 3
+        }
+      },
+      "median_seconds": 1.827172290533781,
+      "p95_seconds": 2.2480224585160613,
+      "completed_model_calls": 6,
+      "calls_with_usage": 6,
+      "input_tokens": 9605,
+      "output_tokens": 765
+    },
+    "hybrid": {
+      "cases": 3,
+      "errors": 0,
+      "metrics": {
+        "all_evidence_at_4": {
+          "mean": 1.0,
+          "count": 3
+        },
+        "citation_page_precision": {
+          "mean": 1.0,
+          "count": 3
+        },
+        "citation_page_recall": {
+          "mean": 1.0,
+          "count": 3
+        },
+        "correct_refusal": {
+          "mean": null,
+          "count": 0
+        },
+        "false_refusal": {
+          "mean": 0.0,
+          "count": 3
+        },
+        "mrr_at_4": {
+          "mean": 0.5277777777777778,
+          "count": 3
+        },
+        "page_recall_at_4": {
+          "mean": 1.0,
+          "count": 3
+        },
+        "reference_phrase_match": {
+          "mean": 1.0,
+          "count": 3
+        }
+      },
+      "median_seconds": 1.5424172915518284,
+      "p95_seconds": 2.7224365416914225,
+      "completed_model_calls": 6,
+      "calls_with_usage": 6,
+      "input_tokens": 11799,
+      "output_tokens": 735
+    }
+  }
+}

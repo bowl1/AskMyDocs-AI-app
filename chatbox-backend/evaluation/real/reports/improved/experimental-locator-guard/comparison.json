@@ -1,0 +1,357 @@
+{
+  "pipeline": {
+    "chunking": "anchors-800-v1",
+    "context": "sentence-windows-v2",
+    "context_neighbor_radius": 1,
+    "max_evidence_chars": 18000,
+    "verification": "independent claims, exact quotes and number presence"
+  },
+  "cost": {
+    "baseline": {
+      "vector": {
+        "median_seconds": 0.822700958698988,
+        "p95_seconds": 1.269745291210711,
+        "completed_model_calls": 42,
+        "input_tokens": 41039,
+        "output_tokens": 2346
+      },
+      "hybrid": {
+        "median_seconds": 0.7634540209546685,
+        "p95_seconds": 1.3676738338544965,
+        "completed_model_calls": 42,
+        "input_tokens": 42580,
+        "output_tokens": 2329
+      }
+    },
+    "candidate": {
+      "vector": {
+        "median_seconds": 1.8606018335558474,
+        "p95_seconds": 2.7276129154488444,
+        "completed_model_calls": 76,
+        "input_tokens": 116200,
+        "output_tokens": 8061
+      },
+      "hybrid": {
+        "median_seconds": 1.8505074796266854,
+        "p95_seconds": 2.7746614161878824,
+        "completed_model_calls": 77,
+        "input_tokens": 116367,
+        "output_tokens": 8226
+      }
+    }
+  },
+  "annotation_sha256": "99fb2662bc66da5fd62f1c9fbe7a17dddb767e37107092b3a7654f935b6b7925",
+  "note": "Strict comparison keeps original references. Equivalent comparison rescores BOTH reports with the same additional annotations; no answers are changed. All changes were developed on this dataset, not a held-out test.",
+  "strict": {
+    "baseline": {
+      "hybrid": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.921875,
+            "count": 32
+          },
+          "citation_page_recall": {
+            "mean": 0.8194444444444444,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.1111111111111111,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.8171296296296295,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.7777777777777778,
+            "count": 36
+          }
+        },
+        "errors": 0
+      },
+      "vector": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.8666666666666667,
+            "count": 30
+          },
+          "citation_page_recall": {
+            "mean": 0.7361111111111112,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.16666666666666666,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.7592592592592592,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.6944444444444444,
+            "count": 36
+          }
+        },
+        "errors": 0
+      }
+    },
+    "candidate": {
+      "hybrid": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.9191919191919192,
+            "count": 33
+          },
+          "citation_page_recall": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.08333333333333333,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.8171296296296295,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          }
+        },
+        "errors": 0
+      },
+      "vector": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.9242424242424242,
+            "count": 33
+          },
+          "citation_page_recall": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.08333333333333333,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.7592592592592592,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          }
+        },
+        "errors": 0
+      }
+    }
+  },
+  "equivalent": {
+    "baseline": {
+      "hybrid": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.921875,
+            "count": 32
+          },
+          "citation_page_recall": {
+            "mean": 0.8194444444444444,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.1111111111111111,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.8379629629629629,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.7777777777777778,
+            "count": 36
+          }
+        },
+        "errors": 0
+      },
+      "vector": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.8833333333333333,
+            "count": 30
+          },
+          "citation_page_recall": {
+            "mean": 0.7361111111111112,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.16666666666666666,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.7592592592592592,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.6944444444444444,
+            "count": 36
+          }
+        },
+        "errors": 0
+      }
+    },
+    "candidate": {
+      "hybrid": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.9191919191919192,
+            "count": 33
+          },
+          "citation_page_recall": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.08333333333333333,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.8379629629629629,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          }
+        },
+        "errors": 0
+      },
+      "vector": {
+        "metrics": {
+          "all_evidence_at_4": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "citation_page_precision": {
+            "mean": 0.9242424242424242,
+            "count": 33
+          },
+          "citation_page_recall": {
+            "mean": 0.8333333333333334,
+            "count": 36
+          },
+          "correct_refusal": {
+            "mean": 1.0,
+            "count": 4
+          },
+          "false_refusal": {
+            "mean": 0.08333333333333333,
+            "count": 36
+          },
+          "mrr_at_4": {
+            "mean": 0.7592592592592592,
+            "count": 36
+          },
+          "page_recall_at_4": {
+            "mean": 0.8611111111111112,
+            "count": 36
+          },
+          "reference_phrase_match": {
+            "mean": 0.8888888888888888,
+            "count": 36
+          }
+        },
+        "errors": 0
+      }
+    }
+  },
+  "reports": {
+    "baseline": "evaluation/real/reports/qa.json",
+    "candidate": "evaluation/real/reports/improved/qa.json"
+  }
+}

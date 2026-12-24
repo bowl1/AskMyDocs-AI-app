@@ -1,0 +1,3329 @@
+{
+  "mode": "retrieval",
+  "created_at": "2026-12-23T20:33:58.435149+00:00",
+  "metadata": {
+    "git_revision": "289c0f5b47871d01e5673a0e75e3c3c1c1a3540f",
+    "python": "3.10.5",
+    "packages": {
+      "chromadb": "1.4.0",
+      "langchain-community": "0.4.1",
+      "langchain-huggingface": "1.2.0",
+      "sentence-transformers": "5.2.0",
+      "pypdf": "6.5.0"
+    },
+    "embedding_model": "intfloat/e5-small-v2",
+    "model": null,
+    "k": 4,
+    "hybrid_candidate_k": 20,
+    "rrf_constant": 60,
+    "pipeline": {
+      "chunking": "anchors-800-v1",
+      "context": "sentence-windows-v2",
+      "context_neighbor_radius": 1,
+      "max_evidence_chars": 18000,
+      "verification": "independent claims, exact quotes and number presence"
+    },
+    "dataset_split": "real_document_development_only",
+    "reference_review": "Author-created reference annotations for the original thesis and a fixed 9-page GDPR excerpt. Not independently reviewed; page matches are diagnostic, not legal or scientific validation.",
+    "dataset_kind": "real_pdf",
+    "documents": [
+      {
+        "filename": "wind-federated-forecasting.pdf",
+        "sha256": "21fd509dd59bd81d63614ae697efab651417553ab9ecdc43447e8006ecec61a3",
+        "bytes": 37798775,
+        "pages": 19,
+        "chunks": 82,
+        "evaluation_chunk_limit": 400,
+        "page_map": null,
+        "exceeds_public_upload_bytes": true,
+        "exceeds_public_chunk_limit": false,
+        "source_url": null
+      },
+      {
+        "filename": "gdpr-data-subject-rights-excerpt-en.pdf",
+        "sha256": "89505562895d18018f376bdfeb7896c81abd7644d3ae3454d79b53539eb89172",
+        "bytes": 434851,
+        "pages": 9,
+        "chunks": 45,
+        "evaluation_chunk_limit": 400,
+        "page_map": [
+          {
+            "pdf_page": 1,
+            "original_pdf_page": 39,
+            "printed_page": "L 119/39"
+          },
+          {
+            "pdf_page": 2,
+            "original_pdf_page": 40,
+            "printed_page": "L 119/40"
+          },
+          {
+            "pdf_page": 3,
+            "original_pdf_page": 41,
+            "printed_page": "L 119/41"
+          },
+          {
+            "pdf_page": 4,
+            "original_pdf_page": 42,
+            "printed_page": "L 119/42"
+          },
+          {
+            "pdf_page": 5,
+            "original_pdf_page": 43,
+            "printed_page": "L 119/43"
+          },
+          {
+            "pdf_page": 6,
+            "original_pdf_page": 44,
+            "printed_page": "L 119/44"
+          },
+          {
+            "pdf_page": 7,
+            "original_pdf_page": 45,
+            "printed_page": "L 119/45"
+          },
+          {
+            "pdf_page": 8,
+            "original_pdf_page": 46,
+            "printed_page": "L 119/46"
+          },
+          {
+            "pdf_page": 9,
+            "original_pdf_page": 47,
+            "printed_page": "L 119/47"
+          }
+        ],
+        "exceeds_public_upload_bytes": false,
+        "exceeds_public_chunk_limit": false,
+        "source_url": "https://www.legislation.gov.uk/eur/2016/679/pdfs/eur_20160679_adopted_en.pdf"
+      }
+    ],
+    "dataset_sha256": {
+      "corpus.json": "b85a21f24133e03c098c325b3b910f49c85bc507376281340d4a475eddd5035b",
+      "cases.json": "9ad6172e199fe5ffaadff833ac021a2fba0abede3a3076eab479fd14192b80bc"
+    },
+    "source_sha256": {
+      "langchain_runner/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "langchain_runner/chains.py": "1689fcc47c7cf3339b2c020ad243623347057ac1538ef373a4b88942fae6ce4b",
+      "langchain_runner/chunking.py": "ec6d27974e613025cba4e8abf95cdbed58c5cbe2d0962af6fbc988a6a46f148b",
+      "langchain_runner/grounding.py": "6f34227d6b6182e1668742addfe11ba71c9b3d25f9f57651583c98433d910043",
+      "langchain_runner/prompts.py": "c26ca2d5b352ddc4334927669f3f9668e4b733741b949760c4c2c442d5e27b24",
+      "langchain_runner/qa.py": "d538d99bb50a129c746f49b6e0e4fcecf736da919c857acd4f81280a1e615d22",
+      "langchain_runner/retrieval.py": "b4ded54dbd797c705296fcfd0b8405b12feed15714f672adf0fb4e028186a586",
+      "langchain_runner/summarize.py": "e5a00372a0310eeaa7100628f8fb71fa6f9b26b6354eea76f39aff192ec73ed9",
+      "langchain_runner/usage.py": "2af23e53f9e5bf74cc449460b82ea10dffad837d79b98382d59f86efabd298e9",
+      "langchain_runner/vectorstore.py": "9a813b604f6c6c70cf1af37ce41c21690f9db371f60f890f00b2567b87de4dae",
+      "evaluation/__init__.py": "bb1345fccb0336c81543906dda90d08be9f6eec8306069bc42d86f9661a15587",
+      "evaluation/compare.py": "10b2aec23d5de19bd05ef0df9a057a05f93f189b3df6c3c6cdf01158b8a39667",
+      "evaluation/fixtures.py": "76e239cbedf816d4a7628618584a895046c89f1f9f8bd106840a731135cefe19",
+      "evaluation/metrics.py": "6aa534f17e0e3d421673b6d7764c887344e43649fc736c5674050ba5b38cc40a",
+      "evaluation/run.py": "17456af3706a88d789feee26385cd690168e2f7b782c33f7986544480c678d7c"
+    },
+    "setup_seconds": 4.9818398747593164,
+    "timing": "warm index; excludes setup, includes Python retrieval overhead; sequential single trial"
+  },
+  "rows": [
+    {
+      "id": "t01",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "section": "3.1"
+        }
+      ],
+      "search_question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        }
+      ],
+      "elapsed_seconds": 0.009558958001434803,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t01",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2,
+          "section": "3.1"
+        }
+      ],
+      "search_question": "According to Section 3.1, how many independent turbines were selected and in which country?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.015523333102464676,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.25
+      }
+    },
+    {
+      "id": "t02",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "According to Section 3.2, what are the input history length and direct forecasting horizon in hours?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2"
+        }
+      ],
+      "search_question": "According to Section 3.2, what are the input history length and direct forecasting horizon in hours?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.022896707989275455,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "t02",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "According to Section 3.2, what are the input history length and direct forecasting horizon in hours?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2"
+        }
+      ],
+      "search_question": "According to Section 3.2, what are the input history length and direct forecasting horizon in hours?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        }
+      ],
+      "elapsed_seconds": 0.013002791441977024,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "t03",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "According to Section 4.1, how is the coefficient of variation defined for turbine behaviour?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.1"
+        }
+      ],
+      "search_question": "According to Section 4.1, how is the coefficient of variation defined for turbine behaviour?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        }
+      ],
+      "elapsed_seconds": 0.00855062436312437,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t03",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "According to Section 4.1, how is the coefficient of variation defined for turbine behaviour?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.1"
+        }
+      ],
+      "search_question": "According to Section 4.1, how is the coefficient of variation defined for turbine behaviour?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        }
+      ],
+      "elapsed_seconds": 0.012555459514260292,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t04",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 4.2, is the cluster label an input feature or only used for model assignment?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.2"
+        }
+      ],
+      "search_question": "In Section 4.2, is the cluster label an input feature or only used for model assignment?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 15
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.022872124798595905,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t04",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 4.2, is the cluster label an input feature or only used for model assignment?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4,
+          "section": "4.2"
+        }
+      ],
+      "search_question": "In Section 4.2, is the cluster label an input feature or only used for model assignment?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 15
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.0130214998498559,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t05",
+      "category": "table",
+      "strategy": "vector",
+      "question": "According to Table 1, how is wind direction encoded in prediction inputs?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "Table 1"
+        }
+      ],
+      "search_question": "According to Table 1, how is wind direction encoded in prediction inputs?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19
+        }
+      ],
+      "elapsed_seconds": 0.026195832528173923,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t05",
+      "category": "table",
+      "strategy": "hybrid",
+      "question": "According to Table 1, how is wind direction encoded in prediction inputs?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "Table 1"
+        }
+      ],
+      "search_question": "According to Table 1, how is wind direction encoded in prediction inputs?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19
+        }
+      ],
+      "elapsed_seconds": 0.015532292425632477,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t06",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 5.2, what does DRS stand for?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "5.2"
+        }
+      ],
+      "search_question": "In Section 5.2, what does DRS stand for?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        }
+      ],
+      "elapsed_seconds": 0.024423708207905293,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "t06",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 5.2, what does DRS stand for?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 5,
+          "section": "5.2"
+        }
+      ],
+      "search_question": "In Section 5.2, what does DRS stand for?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 15
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        }
+      ],
+      "elapsed_seconds": 0.014066583476960659,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "t07",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "According to Section 5.2, how are local cluster centres weighted during global aggregation?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6,
+          "section": "5.2"
+        }
+      ],
+      "search_question": "According to Section 5.2, how are local cluster centres weighted during global aggregation?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 15
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        }
+      ],
+      "elapsed_seconds": 0.02226400002837181,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t07",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "According to Section 5.2, how are local cluster centres weighted during global aggregation?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6,
+          "section": "5.2"
+        }
+      ],
+      "search_question": "According to Section 5.2, how are local cluster centres weighted during global aggregation?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.012792457826435566,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t08",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 6.3, which aggregation algorithm trains each cluster forecasting model?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.3"
+        }
+      ],
+      "search_question": "In Section 6.3, which aggregation algorithm trains each cluster forecasting model?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.02172108367085457,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t08",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 6.3, which aggregation algorithm trains each cluster forecasting model?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.3"
+        }
+      ],
+      "search_question": "In Section 6.3, which aggregation algorithm trains each cluster forecasting model?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        }
+      ],
+      "elapsed_seconds": 0.01459041703492403,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t09",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 7.1, what random seed is used?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.1"
+        }
+      ],
+      "search_question": "In Section 7.1, what random seed is used?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9
+        }
+      ],
+      "elapsed_seconds": 0.024740958586335182,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "t09",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 7.1, what random seed is used?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.1"
+        }
+      ],
+      "search_question": "In Section 7.1, what random seed is used?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.013805916532874107,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t10",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.021784542128443718,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.25
+      }
+    },
+    {
+      "id": "t10",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "In Section 7.3, what silhouette threshold accepts a split and above what population fraction is a forced split applied?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.012707667425274849,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.3333333333333333
+      }
+    },
+    {
+      "id": "t11",
+      "category": "table",
+      "strategy": "vector",
+      "question": "According to Table 5, which cluster is excluded from forecasting and how many turbines does it contain?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11,
+          "section": "Table 5"
+        }
+      ],
+      "search_question": "According to Table 5, which cluster is excluded from forecasting and how many turbines does it contain?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        }
+      ],
+      "elapsed_seconds": 0.008423416875302792,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t11",
+      "category": "table",
+      "strategy": "hybrid",
+      "question": "According to Table 5, which cluster is excluded from forecasting and how many turbines does it contain?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11,
+          "section": "Table 5"
+        }
+      ],
+      "search_question": "According to Table 5, which cluster is excluded from forecasting and how many turbines does it contain?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        }
+      ],
+      "elapsed_seconds": 0.012725374661386013,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t12",
+      "category": "table",
+      "strategy": "vector",
+      "question": "According to Table 7, what are the test MSE and R-squared of DRS-auto on the full grouping comparison?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 7"
+        }
+      ],
+      "search_question": "According to Table 7, what are the test MSE and R-squared of DRS-auto on the full grouping comparison?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        }
+      ],
+      "elapsed_seconds": 0.02310458291321993,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "t12",
+      "category": "table",
+      "strategy": "hybrid",
+      "question": "According to Table 7, what are the test MSE and R-squared of DRS-auto on the full grouping comparison?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 7"
+        }
+      ],
+      "search_question": "According to Table 7, what are the test MSE and R-squared of DRS-auto on the full grouping comparison?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        }
+      ],
+      "elapsed_seconds": 0.014746707864105701,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t13",
+      "category": "table",
+      "strategy": "vector",
+      "question": "According to Table 8, how many turbines are used for the centralised comparison and what is the centralised test RMSE?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "search_question": "According to Table 8, how many turbines are used for the centralised comparison and what is the centralised test RMSE?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 10
+        }
+      ],
+      "elapsed_seconds": 0.021531082689762115,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t13",
+      "category": "table",
+      "strategy": "hybrid",
+      "question": "According to Table 8, how many turbines are used for the centralised comparison and what is the centralised test RMSE?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "search_question": "According to Table 8, how many turbines are used for the centralised comparison and what is the centralised test RMSE?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 10
+        }
+      ],
+      "elapsed_seconds": 0.012805458158254623,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t14",
+      "category": "table",
+      "strategy": "vector",
+      "question": "According to Table 10, what is the final test-set MSE for Cluster 3?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14,
+          "section": "Table 10"
+        }
+      ],
+      "search_question": "According to Table 10, what is the final test-set MSE for Cluster 3?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 11
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        }
+      ],
+      "elapsed_seconds": 0.009649999439716339,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t14",
+      "category": "table",
+      "strategy": "hybrid",
+      "question": "According to Table 10, what is the final test-set MSE for Cluster 3?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14,
+          "section": "Table 10"
+        }
+      ],
+      "search_question": "According to Table 10, what is the final test-set MSE for Cluster 3?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 14
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        }
+      ],
+      "elapsed_seconds": 0.013873708434402943,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t15",
+      "category": "multi_page",
+      "strategy": "vector",
+      "question": "What modelling architecture is described in Section 6.2, and what local training data limitation is acknowledged in Section 9.2?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "6.2 and 9.2"
+        }
+      ],
+      "search_question": "What modelling architecture is described in Section 6.2, and what local training data limitation is acknowledged in Section 9.2?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.009204791858792305,
+      "metrics": {
+        "page_recall_at_4": 0.5,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t15",
+      "category": "multi_page",
+      "strategy": "hybrid",
+      "question": "What modelling architecture is described in Section 6.2, and what local training data limitation is acknowledged in Section 9.2?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7,
+          "section": "6.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "6.2 and 9.2"
+        }
+      ],
+      "search_question": "What modelling architecture is described in Section 6.2, and what local training data limitation is acknowledged in Section 9.2?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.016580707393586636,
+      "metrics": {
+        "page_recall_at_4": 0.5,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "t16",
+      "category": "multi_page",
+      "strategy": "vector",
+      "question": "Combine Sections 3.2 and 9.2: what direct prediction horizon is used, and how frequently is rolling re-clustering suggested as an example?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "3.2 and 9.2"
+        }
+      ],
+      "search_question": "Combine Sections 3.2 and 9.2: what direct prediction horizon is used, and how frequently is rolling re-clustering suggested as an example?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 19
+        }
+      ],
+      "elapsed_seconds": 0.024022833444178104,
+      "metrics": {
+        "page_recall_at_4": 0.5,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "t16",
+      "category": "multi_page",
+      "strategy": "hybrid",
+      "question": "Combine Sections 3.2 and 9.2: what direct prediction horizon is used, and how frequently is rolling re-clustering suggested as an example?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3,
+          "section": "3.2 and 9.2"
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16,
+          "section": "3.2 and 9.2"
+        }
+      ],
+      "search_question": "Combine Sections 3.2 and 9.2: what direct prediction horizon is used, and how frequently is rolling re-clustering suggested as an example?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 16
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 13
+        }
+      ],
+      "elapsed_seconds": 0.013362040743231773,
+      "metrics": {
+        "page_recall_at_4": 0.5,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g01",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "original_pdf_page": 39,
+          "section": "Article 12(1)"
+        }
+      ],
+      "search_question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.008641375228762627,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g01",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1,
+          "original_pdf_page": 39,
+          "section": "Article 12(1)"
+        }
+      ],
+      "search_question": "Under Article 12(1), what language and presentation must a controller use when informing a data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.014885167591273785,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g02",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 12(3), what is the standard response period for a rights request and how much additional time may be allowed?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "Under Article 12(3), what is the standard response period for a rights request and how much additional time may be allowed?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.008318291045725346,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g02",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 12(3), what is the standard response period for a rights request and how much additional time may be allowed?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "Under Article 12(3), what is the standard response period for a rights request and how much additional time may be allowed?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.010820083320140839,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g03",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 12(5), are rights-request responses normally free, and what type of requests can justify a reasonable fee or refusal?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(5)"
+        }
+      ],
+      "search_question": "Under Article 12(5), are rights-request responses normally free, and what type of requests can justify a reasonable fee or refusal?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.02255500014871359,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g03",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 12(5), are rights-request responses normally free, and what type of requests can justify a reasonable fee or refusal?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(5)"
+        }
+      ],
+      "search_question": "Under Article 12(5), are rights-request responses normally free, and what type of requests can justify a reasonable fee or refusal?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.011774334125220776,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g04",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 13(1), when must information be provided if personal data are collected directly from the data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 13(1)"
+        }
+      ],
+      "search_question": "Under Article 13(1), when must information be provided if personal data are collected directly from the data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.008627583272755146,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g04",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 13(1), when must information be provided if personal data are collected directly from the data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 13(1)"
+        }
+      ],
+      "search_question": "Under Article 13(1), when must information be provided if personal data are collected directly from the data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.014781124889850616,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g05",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 13(2)(c), what must a person be told about withdrawing consent and earlier lawful processing?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3,
+          "original_pdf_page": 41,
+          "section": "Article 13(2)(c)"
+        }
+      ],
+      "search_question": "Under Article 13(2)(c), what must a person be told about withdrawing consent and earlier lawful processing?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        }
+      ],
+      "elapsed_seconds": 0.022501125000417233,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g05",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 13(2)(c), what must a person be told about withdrawing consent and earlier lawful processing?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3,
+          "original_pdf_page": 41,
+          "section": "Article 13(2)(c)"
+        }
+      ],
+      "search_question": "Under Article 13(2)(c), what must a person be told about withdrawing consent and earlier lawful processing?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.013071833178400993,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "g06",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 14(3)(a), what is the latest ordinary time for providing information when data were not obtained from the data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Article 14(3)(a)"
+        }
+      ],
+      "search_question": "Under Article 14(3)(a), what is the latest ordinary time for providing information when data were not obtained from the data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.02302275039255619,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g06",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 14(3)(a), what is the latest ordinary time for providing information when data were not obtained from the data subject?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Article 14(3)(a)"
+        }
+      ],
+      "search_question": "Under Article 14(3)(a), what is the latest ordinary time for providing information when data were not obtained from the data subject?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.013695958070456982,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g07",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 15(3), may a controller charge for further copies of personal data?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 15(3)"
+        }
+      ],
+      "search_question": "Under Article 15(3), may a controller charge for further copies of personal data?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.011151417158544064,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "g07",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 15(3), may a controller charge for further copies of personal data?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 15(3)"
+        }
+      ],
+      "search_question": "Under Article 15(3), may a controller charge for further copies of personal data?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        }
+      ],
+      "elapsed_seconds": 0.013219207525253296,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g08",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 16, what rights apply to inaccurate and incomplete personal data?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 16"
+        }
+      ],
+      "search_question": "Under Article 16, what rights apply to inaccurate and incomplete personal data?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.01005420833826065,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.3333333333333333
+      }
+    },
+    {
+      "id": "g08",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 16, what rights apply to inaccurate and incomplete personal data?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5,
+          "original_pdf_page": 43,
+          "section": "Article 16"
+        }
+      ],
+      "search_question": "Under Article 16, what rights apply to inaccurate and incomplete personal data?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        }
+      ],
+      "elapsed_seconds": 0.016615374945104122,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g09",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 17(3)(e), can processing necessary for legal claims be exempt from erasure?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 17(3)(e)"
+        }
+      ],
+      "search_question": "Under Article 17(3)(e), can processing necessary for legal claims be exempt from erasure?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.02383304201066494,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "g09",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 17(3)(e), can processing necessary for legal claims be exempt from erasure?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 17(3)(e)"
+        }
+      ],
+      "search_question": "Under Article 17(3)(e), can processing necessary for legal claims be exempt from erasure?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.013856624253094196,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "g10",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 18(1)(a), what may a data subject obtain while the controller verifies contested accuracy?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 18(1)(a)"
+        }
+      ],
+      "search_question": "Under Article 18(1)(a), what may a data subject obtain while the controller verifies contested accuracy?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.010922875255346298,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g10",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 18(1)(a), what may a data subject obtain while the controller verifies contested accuracy?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6,
+          "original_pdf_page": 44,
+          "section": "Article 18(1)(a)"
+        }
+      ],
+      "search_question": "Under Article 18(1)(a), what may a data subject obtain while the controller verifies contested accuracy?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.013035917654633522,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g11",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 20(1), what format is required for data portability?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 20(1)"
+        }
+      ],
+      "search_question": "Under Article 20(1), what format is required for data portability?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.010295375250279903,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.25
+      }
+    },
+    {
+      "id": "g11",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 20(1), what format is required for data portability?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 20(1)"
+        }
+      ],
+      "search_question": "Under Article 20(1), what format is required for data portability?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.01630374975502491,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.5
+      }
+    },
+    {
+      "id": "g12",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 21(2)-(3), what happens when a data subject objects to direct marketing?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 21(2)-(3)"
+        }
+      ],
+      "search_question": "Under Article 21(2)-(3), what happens when a data subject objects to direct marketing?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.010166959837079048,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g12",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 21(2)-(3), what happens when a data subject objects to direct marketing?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Article 21(2)-(3)"
+        }
+      ],
+      "search_question": "Under Article 21(2)-(3), what happens when a data subject objects to direct marketing?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.012722000479698181,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g13",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 22(3), what minimum safeguards apply to certain automated decisions based on contract or explicit consent?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Article 22(3)"
+        }
+      ],
+      "search_question": "Under Article 22(3), what minimum safeguards apply to certain automated decisions based on contract or explicit consent?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.01020475011318922,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g13",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 22(3), what minimum safeguards apply to certain automated decisions based on contract or explicit consent?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Article 22(3)"
+        }
+      ],
+      "search_question": "Under Article 22(3), what minimum safeguards apply to certain automated decisions based on contract or explicit consent?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.01370920892804861,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g14",
+      "category": "direct",
+      "strategy": "vector",
+      "question": "Under Article 23(2), name the provisions about safeguards and storage periods that a legislative restriction should contain where relevant.",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9,
+          "original_pdf_page": 47,
+          "section": "Article 23(2)"
+        }
+      ],
+      "search_question": "Under Article 23(2), name the provisions about safeguards and storage periods that a legislative restriction should contain where relevant.",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        }
+      ],
+      "elapsed_seconds": 0.011022916063666344,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g14",
+      "category": "direct",
+      "strategy": "hybrid",
+      "question": "Under Article 23(2), name the provisions about safeguards and storage periods that a legislative restriction should contain where relevant.",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9,
+          "original_pdf_page": 47,
+          "section": "Article 23(2)"
+        }
+      ],
+      "search_question": "Under Article 23(2), name the provisions about safeguards and storage periods that a legislative restriction should contain where relevant.",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.013476083055138588,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g15",
+      "category": "multi_page",
+      "strategy": "vector",
+      "question": "Compare the ordinary rights-request response period in Article 12(3) with the latest ordinary information deadline in Article 14(3)(a).",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Articles 12(3), 14(3)(a)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Articles 12(3), 14(3)(a)"
+        }
+      ],
+      "search_question": "Compare the ordinary rights-request response period in Article 12(3) with the latest ordinary information deadline in Article 14(3)(a).",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.027969082817435265,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g15",
+      "category": "multi_page",
+      "strategy": "hybrid",
+      "question": "Compare the ordinary rights-request response period in Article 12(3) with the latest ordinary information deadline in Article 14(3)(a).",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Articles 12(3), 14(3)(a)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4,
+          "original_pdf_page": 42,
+          "section": "Articles 12(3), 14(3)(a)"
+        }
+      ],
+      "search_question": "Compare the ordinary rights-request response period in Article 12(3) with the latest ordinary information deadline in Article 14(3)(a).",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.017486666329205036,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g16",
+      "category": "multi_page",
+      "strategy": "vector",
+      "question": "What are the portability format requirements in Article 20(1), and the human safeguards for certain automated decisions in Article 22(3)?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Articles 20(1), 22(3)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Articles 20(1), 22(3)"
+        }
+      ],
+      "search_question": "What are the portability format requirements in Article 20(1), and the human safeguards for certain automated decisions in Article 22(3)?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        }
+      ],
+      "elapsed_seconds": 0.010771500878036022,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "g16",
+      "category": "multi_page",
+      "strategy": "hybrid",
+      "question": "What are the portability format requirements in Article 20(1), and the human safeguards for certain automated decisions in Article 22(3)?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7,
+          "original_pdf_page": 45,
+          "section": "Articles 20(1), 22(3)"
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8,
+          "original_pdf_page": 46,
+          "section": "Articles 20(1), 22(3)"
+        }
+      ],
+      "search_question": "What are the portability format requirements in Article 20(1), and the human safeguards for certain automated decisions in Article 22(3)?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 7
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        }
+      ],
+      "elapsed_seconds": 0.013522000052034855,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "h01",
+      "category": "follow_up",
+      "strategy": "vector",
+      "question": "What is its test RMSE in Table 8?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "search_question": "What is the centralised LSTM test RMSE on the 51-turbine subset in Table 8?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        }
+      ],
+      "elapsed_seconds": 0.01230341661721468,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "h01",
+      "category": "follow_up",
+      "strategy": "hybrid",
+      "question": "What is its test RMSE in Table 8?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12,
+          "section": "Table 8"
+        }
+      ],
+      "search_question": "What is the centralised LSTM test RMSE on the 51-turbine subset in Table 8?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 12
+        }
+      ],
+      "elapsed_seconds": 0.015943416394293308,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "h02",
+      "category": "follow_up",
+      "strategy": "vector",
+      "question": "How long do they have to respond under that paragraph?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "Under GDPR Article 12(3), what is the ordinary controller response deadline for a data subject rights request?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.010562708601355553,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "h02",
+      "category": "follow_up",
+      "strategy": "hybrid",
+      "question": "How long do they have to respond under that paragraph?",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "Under GDPR Article 12(3), what is the ordinary controller response deadline for a data subject rights request?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        }
+      ],
+      "elapsed_seconds": 0.013417749665677547,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 1.0
+      }
+    },
+    {
+      "id": "z01",
+      "category": "chinese_query",
+      "strategy": "vector",
+      "question": "论文第7.3节设置的轮廓系数分裂阈值是多少？",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "论文第7.3节设置的轮廓系数分裂阈值是多少？",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 9
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 6
+        }
+      ],
+      "elapsed_seconds": 0.013185250572860241,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "z01",
+      "category": "chinese_query",
+      "strategy": "hybrid",
+      "question": "论文第7.3节设置的轮廓系数分裂阈值是多少？",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8,
+          "section": "7.3"
+        }
+      ],
+      "search_question": "论文第7.3节设置的轮廓系数分裂阈值是多少？",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 8
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        }
+      ],
+      "elapsed_seconds": 0.02694924920797348,
+      "metrics": {
+        "page_recall_at_4": 1.0,
+        "all_evidence_at_4": 1.0,
+        "mrr_at_4": 0.3333333333333333
+      }
+    },
+    {
+      "id": "z02",
+      "category": "chinese_query",
+      "strategy": "vector",
+      "question": "这份GDPR节选第12条第3款规定，收到数据主体权利请求后，通常应在多久内回应？",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "这份GDPR节选第12条第3款规定，收到数据主体权利请求后，通常应在多久内回应？",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.041577584110200405,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "z02",
+      "category": "chinese_query",
+      "strategy": "hybrid",
+      "question": "这份GDPR节选第12条第3款规定，收到数据主体权利请求后，通常应在多久内回应？",
+      "answerable": true,
+      "expected": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2,
+          "original_pdf_page": 40,
+          "section": "Article 12(3)"
+        }
+      ],
+      "search_question": "这份GDPR节选第12条第3款规定，收到数据主体权利请求后，通常应在多久内回应？",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 17
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 5
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 18
+        }
+      ],
+      "elapsed_seconds": 0.020014666952192783,
+      "metrics": {
+        "page_recall_at_4": 0.0,
+        "all_evidence_at_4": 0.0,
+        "mrr_at_4": 0.0
+      }
+    },
+    {
+      "id": "n01",
+      "category": "unanswerable",
+      "strategy": "vector",
+      "question": "What exact learning rate was used to train the paper's LSTM forecasting models?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What exact learning rate was used to train the paper's LSTM forecasting models?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.03623066749423742,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n01",
+      "category": "unanswerable",
+      "strategy": "hybrid",
+      "question": "What exact learning rate was used to train the paper's LSTM forecasting models?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What exact learning rate was used to train the paper's LSTM forecasting models?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.012841333635151386,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n02",
+      "category": "unanswerable",
+      "strategy": "vector",
+      "question": "What is the exact monthly cloud hosting bill in euros for the forecasting experiment?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What is the exact monthly cloud hosting bill in euros for the forecasting experiment?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.008571458049118519,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n02",
+      "category": "unanswerable",
+      "strategy": "hybrid",
+      "question": "What is the exact monthly cloud hosting bill in euros for the forecasting experiment?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What is the exact monthly cloud hosting bill in euros for the forecasting experiment?",
+      "retrieved": [
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 7
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 3
+        },
+        {
+          "source": "wind-federated-forecasting.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.013012499548494816,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n03",
+      "category": "unanswerable",
+      "strategy": "vector",
+      "question": "What precise GDPR fine did the regulator impose on the company Atlas in 2025?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What precise GDPR fine did the regulator impose on the company Atlas in 2025?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 4
+        }
+      ],
+      "elapsed_seconds": 0.009818334132432938,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n03",
+      "category": "unanswerable",
+      "strategy": "hybrid",
+      "question": "What precise GDPR fine did the regulator impose on the company Atlas in 2025?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "What precise GDPR fine did the regulator impose on the company Atlas in 2025?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 6
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 3
+        }
+      ],
+      "elapsed_seconds": 0.011887791566550732,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n04",
+      "category": "unanswerable",
+      "strategy": "vector",
+      "question": "Which named cloud vendor does Article 12 require every controller to purchase?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "Which named cloud vendor does Article 12 require every controller to purchase?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 9
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        }
+      ],
+      "elapsed_seconds": 0.010405249893665314,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    },
+    {
+      "id": "n04",
+      "category": "unanswerable",
+      "strategy": "hybrid",
+      "question": "Which named cloud vendor does Article 12 require every controller to purchase?",
+      "answerable": false,
+      "expected": [],
+      "search_question": "Which named cloud vendor does Article 12 require every controller to purchase?",
+      "retrieved": [
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 8
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 1
+        },
+        {
+          "source": "gdpr-data-subject-rights-excerpt-en.pdf",
+          "page": 2
+        }
+      ],
+      "elapsed_seconds": 0.012759792618453503,
+      "metrics": {
+        "page_recall_at_4": null,
+        "all_evidence_at_4": null,
+        "mrr_at_4": null
+      }
+    }
+  ],
+  "summary": {
+    "vector": {
+      "cases": 40,
+      "errors": 0,
+      "metrics": {
+        "all_evidence_at_4": {
+          "mean": 0.8333333333333334,
+          "count": 36
+        },
+        "mrr_at_4": {
+          "mean": 0.7592592592592592,
+          "count": 36
+        },
+        "page_recall_at_4": {
+          "mean": 0.8611111111111112,
+          "count": 36
+        }
+      },
+      "median_seconds": 0.011727416887879372,
+      "p95_seconds": 0.027969082817435265,
+      "completed_model_calls": 0,
+      "calls_with_usage": 0,
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "hybrid": {
+      "cases": 40,
+      "errors": 0,
+      "metrics": {
+        "all_evidence_at_4": {
+          "mean": 0.8611111111111112,
+          "count": 36
+        },
+        "mrr_at_4": {
+          "mean": 0.8171296296296295,
+          "count": 36
+        },
+        "page_recall_at_4": {
+          "mean": 0.8888888888888888,
+          "count": 36
+        }
+      },
+      "median_seconds": 0.013499041553586721,
+      "p95_seconds": 0.017486666329205036,
+      "completed_model_calls": 0,
+      "calls_with_usage": 0,
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  }
+}
