@@ -98,19 +98,21 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
     return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False}
 
 
-def retrieve(question, session_id, document_ids=None, strategy=None):
-    # 默认融合向量与 BM25；vector 保留用于复现原基线。
+def retrieve(question, session_id, document_ids=None, strategy=None, exclude=frozenset()):
+    # 默认融合向量与 BM25；vector 保留用于复现原基线。exclude 供补查跳过已看过的块。
     strategy = strategy or os.getenv("RETRIEVAL_STRATEGY") or "hybrid"
     if strategy not in {"vector", "hybrid"}:
         raise ValueError("Unknown retrieval strategy")
-    from .retrieval import bm25_rank, fuse_rankings
+    from .retrieval import bm25_rank, fuse_rankings, identity
     store = get_store()
+    k = 4 + len(exclude)
     if strategy == "vector":
-        return store.similarity_search(question, k=4, filter=scope(session_id, document_ids))
+        found = store.similarity_search(question, k=k, filter=scope(session_id, document_ids))
+        return [doc for doc in found if identity(doc) not in exclude][:4]
     # 两路检索都使用相同会话/文档范围，词法检索不能绕过数据隔离。
     dense = store.similarity_search(question, k=20, filter=scope(session_id, document_ids))
     lexical = bm25_rank(question, session_docs(session_id, document_ids), limit=20)
-    return fuse_rankings([dense, lexical], k=4)
+    return [doc for doc in fuse_rankings([dense, lexical], k=k) if identity(doc) not in exclude][:4]
 
 
 def delete_document(session_id, document_id):

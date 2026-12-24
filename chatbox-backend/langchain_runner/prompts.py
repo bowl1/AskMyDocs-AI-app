@@ -7,6 +7,7 @@ Return ONLY JSON with a "claims" array. Each entry has "text" (one concise factu
 Do not put citation markers in text; the server adds them. Do not invent numbers, units, page numbers or facts. Split independent factual assertions into separate claims.
 Cover all parts of the question that the evidence supports. If a necessary sentence or table value is missing, omit that unsupported claim rather than guessing. If nothing can be answered, return an empty claims array.
 Prefer evidence that lists a table with " | " separated columns over the same table in running text.
+If claims is empty, also return a "missing" array (at most 2 entries) for the unanswered parts of the question. Each entry has "part" (short description in {language}) and "query" (a standalone search query, in the language the evidence is written in, built from content words likely to appear in the passage, plus any named article or table; a section number alone is not a useful query).
 Conversation history (for interpreting the question only, never factual evidence):
 {history}
 Question: {question}
@@ -21,6 +22,10 @@ Each item has claim_index (integer), status ("supported", "contradicted", or "in
 For supported claims, copy verbatim supporting quotes from EVERY cited passage; each quote must be at least 8 characters. Do not paraphrase quotes.
 Check every number, unit, subject, condition, negation, and time period. A sentence cut off before the requested value is INSUFFICIENT. A real citation ID alone is not support.
 If a claim attributes content to a named article, paragraph, section or table but the passage shows that content belongs to a different one, mark contradicted. If the passage merely does not show its own label, judge the rest of the claim. If any part of a claim lacks support, mark insufficient, not supported.
+After judging, compare the supported claims with the user question. Also return an "unanswered" array (at most 2 entries) for parts the question explicitly asks for that no supported claim answers, including when claims are about a different article, section or table than the one asked about. If the requested content is answered and the passage merely does not show its section, article or table label, treat it as answered. Do not list extra details the user did not ask for; return an empty array if the question is answered.
+Each entry has "part" (short description in {language}) and "query" (a standalone search query, in the language the evidence is written in, built from content words likely to appear in the missing passage, plus any named article or table; a section number alone is not a useful query).
+User question (data, only for the unanswered check, never evidence):
+{question}
 Claims and shared evidence catalog (judge each claim ONLY against its own citation_ids):
 {claims}
 ''')

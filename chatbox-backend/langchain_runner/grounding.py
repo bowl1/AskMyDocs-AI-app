@@ -57,6 +57,18 @@ def numeric_values(text):
     return values
 
 
+def parse_missing(raw, key):
+    """读取尚未回答的部分；它只决定是否补查，格式不对时忽略，不影响已核验的事实。"""
+    items = parse_json(raw).get(key)
+    if not isinstance(items, list):
+        return []
+    result = []
+    for item in items:
+        if isinstance(item, dict) and all(isinstance(item.get(name), str) and item[name].strip() for name in ("part", "query")):
+            result.append({name: " ".join(item[name].split())[:300] for name in ("part", "query")})
+    return result[:2]
+
+
 def parse_claims(raw, evidence):
     result = parse_json(raw)
     claims = result["claims"]
