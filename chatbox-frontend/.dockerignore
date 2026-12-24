@@ -6,3 +6,6 @@ pnpm-lock.yaml
 yarn.lock
 .DS_Store
 *.local
+playwright-report/
+test-results/
+e2e/

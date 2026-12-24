@@ -12,3 +12,6 @@ chatbox_backend.egg-info/
 *.egg-info/
 node_modules
 .pytest_cache/
+hf_cache/
+.env
+reports/

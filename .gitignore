@@ -50,3 +50,8 @@ yarn-error.log*
 chatbox-backend/evaluation/real/documents/*.pdf
 !chatbox-backend/evaluation/real/documents/wind-federated-forecasting.pdf
 !chatbox-backend/evaluation/real/documents/gdpr-data-subject-rights-excerpt-en.pdf
+
+# Delivery artifacts and private backups
+backups/
+chatbox-frontend/test-results/
+chatbox-frontend/playwright-report/
