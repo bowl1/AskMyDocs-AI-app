@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+from threading import Lock
 
 from langchain_core.documents import Document
 from pypdf import PdfReader
@@ -12,6 +13,7 @@ from .chunking import CHUNKING_VERSION, sentence_span, split_page
 from .extraction import extract_pages
 from .tables import extract_tables
 
+_open_lock = Lock()
 PERSIST_DIRECTORY = os.getenv("DATA_DIR", "./chroma_db")
 MAX_PAGES = 100
 MAX_CHUNKS = 400
@@ -19,12 +21,18 @@ MAX_CHUNKS = 400
 
 # 延迟加载 embedding 和本地 Chroma，避免导入模块就下载模型。
 @lru_cache(maxsize=1)
-def get_store():
+def _open_store():
     from langchain_community.vectorstores import Chroma
     from langchain_huggingface import HuggingFaceEmbeddings
     Path(PERSIST_DIRECTORY).mkdir(parents=True, exist_ok=True)
     embedding = HuggingFaceEmbeddings(model_name="intfloat/e5-small-v2")
     return Chroma(persist_directory=PERSIST_DIRECTORY, embedding_function=embedding)
+
+
+# lru_cache 不会合并并发的首次调用；并发初始化空目录会让 Chroma 报错，也会重复加载模型。
+def get_store():
+    with _open_lock:
+        return _open_store()
 
 
 def scope(session_id, document_ids=None):

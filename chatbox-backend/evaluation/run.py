@@ -101,7 +101,7 @@ def run(args):
     with tempfile.TemporaryDirectory(prefix="askmydocs-eval-") as temporary:
         original = vectorstore.PERSIST_DIRECTORY
         vectorstore.PERSIST_DIRECTORY = temporary
-        vectorstore.get_store.cache_clear()
+        vectorstore._open_store.cache_clear()
         try:
             documents, document_stats = {}, []
             for doc in corpus["documents"]:
@@ -149,7 +149,7 @@ def run(args):
                         row["metrics"].update(answer_metrics(case, row.get("verified_answer", row.get("answer", "")), row.get("sources", []), row.get("error")))
                     rows.append(row)
         finally:
-            vectorstore.get_store.cache_clear()
+            vectorstore._open_store.cache_clear()
             vectorstore.PERSIST_DIRECTORY = original
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()

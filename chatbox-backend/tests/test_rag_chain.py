@@ -61,6 +61,29 @@ def test_summary_covers_every_chunk(monkeypatch):
     assert reducing.invoke.call_count == 5
 
 
+def test_concurrent_first_requests_open_one_store(monkeypatch, tmp_path):
+    import sys
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+    opened = []
+
+    def slow_chroma(**kwargs):
+        opened.append(kwargs)
+        time.sleep(0.05)
+        return object()
+    monkeypatch.setitem(sys.modules, "langchain_community.vectorstores", SimpleNamespace(Chroma=slow_chroma))
+    monkeypatch.setitem(sys.modules, "langchain_huggingface", SimpleNamespace(HuggingFaceEmbeddings=MagicMock()))
+    monkeypatch.setattr(vectorstore, "PERSIST_DIRECTORY", str(tmp_path))
+    vectorstore._open_store.cache_clear()
+    try:
+        with ThreadPoolExecutor(4) as pool:
+            stores = list(pool.map(lambda _: vectorstore.get_store(), range(4)))
+        assert len(opened) == 1 and len(set(map(id, stores))) == 1
+    finally:
+        vectorstore._open_store.cache_clear()
+
+
 def test_vector_queries_always_include_session(monkeypatch):
     store = MagicMock()
     monkeypatch.setattr(vectorstore, "get_store", lambda: store)
