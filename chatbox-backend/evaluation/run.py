@@ -32,6 +32,7 @@ def summarize_rows(rows):
             "metrics": aggregate(rows),
             "median_seconds": statistics.median(row["elapsed_seconds"] for row in rows),
             "p95_seconds": percentile([row["elapsed_seconds"] for row in rows], .95),
+            "follow_ups": sum(bool(row.get("follow_up")) for row in rows),
             "completed_model_calls": sum(item.get("completed_model_calls", 0) for item in usage),
             "calls_with_usage": sum(item.get("calls_with_usage", 0) for item in usage),
             "input_tokens": sum(item.get("input_tokens") or 0 for item in usage) if any(item.get("input_tokens") is not None for item in usage) else None,
@@ -83,6 +84,7 @@ def markdown(report):
 
 def run(args):
     from langchain_runner import vectorstore
+    from langchain_runner.chunking import CHUNKING_VERSION, CONTEXT_VERSION
     from langchain_runner.qa import answer_with_context
     dataset_root = Path(args.dataset_dir)
     corpus, dataset = load_dataset(dataset_root)
@@ -144,7 +146,7 @@ def run(args):
                         # 失败在单独的错误计数中体现，不伪装成一次完成的质量测量。
                         row["metrics"] = {key: None for key in row["metrics"]}
                     if args.mode == "qa":
-                        row["metrics"].update(answer_metrics(case, row.get("answer", ""), row.get("sources", []), row.get("error")))
+                        row["metrics"].update(answer_metrics(case, row.get("verified_answer", row.get("answer", "")), row.get("sources", []), row.get("error")))
                     rows.append(row)
         finally:
             vectorstore.get_store.cache_clear()
@@ -161,9 +163,14 @@ def run(args):
                            for path in sorted(folder.glob("*.py"))}
     report = {"mode": args.mode, "created_at": datetime.now(timezone.utc).isoformat(),
               "metadata": {"git_revision": revision, "python": platform.python_version(),
-                           "packages": {name: version(name) for name in ["chromadb", "langchain-community", "langchain-huggingface", "sentence-transformers", "pypdf"]},
+                           "packages": {name: version(name) for name in ["chromadb", "langchain-community", "langchain-huggingface", "sentence-transformers", "pypdf", "pdfplumber"]},
                            "embedding_model": "intfloat/e5-small-v2", "model": "deepseek-chat" if args.mode == "qa" else None,
                            "k": 4, "hybrid_candidate_k": 20, "rrf_constant": 60,
+                           "pipeline": {"chunking": CHUNKING_VERSION, "context": CONTEXT_VERSION, "context_neighbor_radius": 1,
+                                        "max_evidence_chars": vectorstore.MAX_EVIDENCE_CHARS,
+                                        "tables": "pdfplumber ruled/bordered tables as separate chunks",
+                                        "follow_up": "at most one conditional second retrieval",
+                                        "verification": "independent claims, exact quotes and number presence"},
                            "dataset_split": dataset["split"], "reference_review": dataset["review_status"],
                            "dataset_kind": corpus.get("kind", "real_pdf"), "documents": document_stats,
                            "dataset_sha256": fingerprints, "source_sha256": source_fingerprints,

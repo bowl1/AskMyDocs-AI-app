@@ -7,15 +7,22 @@ def page_keys(items):
     return {(item["source"], int(item["page"])) for item in items}
 
 
-def retrieval_metrics(expected, retrieved):
-    gold = page_keys(expected)
-    if not gold:
+def evidence_groups(expected, alternatives=None):
+    # 每组是同一必要事实的等价证据页；组内任一页命中即可，组间仍需全部覆盖。
+    return [page_keys(group) for group in alternatives] if alternatives is not None else [{key} for key in page_keys(expected)]
+
+
+def retrieval_metrics(expected, retrieved, alternatives=None):
+    groups = evidence_groups(expected, alternatives)
+    if not groups:
         return {"page_recall_at_4": None, "all_evidence_at_4": None, "mrr_at_4": None}
+    gold = set().union(*groups)
     found = page_keys(retrieved)
     first = next((1 / rank for rank, item in enumerate(retrieved, 1)
                   if (item["source"], int(item["page"])) in gold), 0.0)
-    return {"page_recall_at_4": len(gold & found) / len(gold),
-            "all_evidence_at_4": float(gold <= found), "mrr_at_4": first}
+    hits = sum(bool(group & found) for group in groups)
+    return {"page_recall_at_4": hits / len(groups),
+            "all_evidence_at_4": float(hits == len(groups)), "mrr_at_4": first}
 
 
 def normalize(text):
@@ -45,11 +52,13 @@ def answer_metrics(case, answer, sources, error=None):
         return {"reference_phrase_match": None, "citation_page_precision": None,
                 "citation_page_recall": None, "correct_refusal": None, "false_refusal": None}
     refused = not sources
-    gold, cited = page_keys(case["evidence"]), page_keys(sources)
+    groups = evidence_groups(case["evidence"], case.get("evidence_groups"))
+    gold = set().union(*groups) if groups else set()
+    cited = page_keys(sources)
     # 页码匹配只检查与人工参考证据页的一致性，不证明每条事实受引用原文支持。
     return {"reference_phrase_match": phrase_match(answer, case["reference_groups"]) if case["answerable"] else None,
             "citation_page_precision": len(gold & cited) / len(cited) if cited else None,
-            "citation_page_recall": len(gold & cited) / len(gold) if gold else None,
+            "citation_page_recall": sum(bool(group & cited) for group in groups) / len(groups) if groups else None,
             "correct_refusal": float(refused) if not case["answerable"] else None,
             "false_refusal": float(refused) if case["answerable"] else None}
 

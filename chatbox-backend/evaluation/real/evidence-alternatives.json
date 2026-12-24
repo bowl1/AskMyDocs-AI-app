@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "review_status": "Project-authored alternative-evidence annotation, not independent review. Kept separate from strict baseline references.",
+  "cases": {
+    "t01": {
+      "evidence_groups": [
+        [
+          {"source": "wind-federated-forecasting.pdf", "page": 2},
+          {"source": "wind-federated-forecasting.pdf", "page": 3}
+        ]
+      ],
+      "reason": "Section 3.1 on page 2 states 400 turbines in Denmark. Figure 1 on page 3 identifies selected turbines in Denmark and 400 turbines in its caption. Either page supports the requested count and country; citing both is not automatically an incorrect citation.",
+      "support_quotes": [
+        {"page": 2, "quote": "400 independent small-scale turbines in Denmark"},
+        {"page": 3, "quote": "400 turbines selected via nearest-neighbour sampling"},
+        {"page": 3, "quote": "Selected turbines in Denmark"}
+      ]
+    }
+  }
+}
