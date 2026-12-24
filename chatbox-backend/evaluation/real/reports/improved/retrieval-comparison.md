@@ -1,33 +1,37 @@
-# Baseline versus improved pipeline
+# 改动前后对比
 
-Strict comparison keeps original references. Equivalent comparison rescores BOTH reports with the same additional annotations; no answers are changed. All changes were developed on this dataset, not a held-out test.
+读表提示：`hybrid` 是“按意思找＋按关键词找”，`vector` 只按意思找。比例列的 1.000 表示 100%；“参考页靠前程度”越接近 1，说明越早看到相关页面。括号中的题数是该项实际计入的题目数。找页和引用分数都不能代替事实检查。
 
-Candidate pipeline: {"chunking": "anchors-800-v1", "context": "sentence-windows-v2", "context_neighbor_radius": 1, "max_evidence_chars": 18000, "verification": "independent claims, exact quotes and number presence"}. Changes combine context expansion and claim verification (and chunking, where the version differs). This is not an ablation attributing gains to a single change.
-Under equivalent references, recall measures necessary evidence groups (any accepted page per group), not a count of all alternative pages.
+找页分数只看第一次查找。如果后来补查才找到答案，这里的找页分数不会上升；回答是否完整，还要结合答案表和逐题记录来看。
 
-## strict
+下面分两种规则比较：第一种只认原来标注的页；第二种也接受后来核对过的其他有效页面。第二种会同时重算改动前后的分数，不修改原始答案。这些改动是在同一套题上反复调试的，成绩可能偏乐观。
 
-| Run | Strategy | Errors | Page recall@4 | Reference phrase match | Citation precision | Citation recall | False refusal | Correct refusal |
+本轮改动包括：补全命中片段前后的原文、逐条检查答案是否有原文支持。多项改动一起测试，不能把分数变化单独归因于其中一项。
+接受其他证据页时，同一处事实只要找到其中一页就算找到了，不要求把所有重复提到这件事的页面都找出来。
+
+## 只认原来标注的参考页
+
+| 版本 | 检索方法 | 请求报错数 | 前4个片段覆盖参考页的比例 | 答案包含预期词句的比例 | 所引页面中属于参考页的比例 | 参考页中被答案引用的比例 | 有答案题却拒答的比例 | 无答案题正确拒答的比例 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | hybrid | 0 | 0.889 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| baseline | vector | 0 | 0.861 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| candidate | hybrid | 0 | 0.889 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| candidate | vector | 0 | 0.861 (n=36) | N/A | N/A | N/A | N/A | N/A |
+| 最初版本 | hybrid | 0 | 0.889 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 最初版本 | vector | 0 | 0.861 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 本轮版本 | hybrid | 0 | 0.889 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 本轮版本 | vector | 0 | 0.861 （36题） | N/A | N/A | N/A | N/A | N/A |
 
-## equivalent
+## 也接受已核对的其他证据页
 
-| Run | Strategy | Errors | Page recall@4 | Reference phrase match | Citation precision | Citation recall | False refusal | Correct refusal |
+| 版本 | 检索方法 | 请求报错数 | 前4个片段覆盖参考页的比例 | 答案包含预期词句的比例 | 所引页面中属于参考页的比例 | 参考页中被答案引用的比例 | 有答案题却拒答的比例 | 无答案题正确拒答的比例 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | hybrid | 0 | 0.889 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| baseline | vector | 0 | 0.861 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| candidate | hybrid | 0 | 0.889 (n=36) | N/A | N/A | N/A | N/A | N/A |
-| candidate | vector | 0 | 0.861 (n=36) | N/A | N/A | N/A | N/A | N/A |
+| 最初版本 | hybrid | 0 | 0.889 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 最初版本 | vector | 0 | 0.861 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 本轮版本 | hybrid | 0 | 0.889 （36题） | N/A | N/A | N/A | N/A | N/A |
+| 本轮版本 | vector | 0 | 0.861 （36题） | N/A | N/A | N/A | N/A | N/A |
 
-## Latency and model usage
+## 花了多长时间、调用了多少次模型
 
-| Run | Strategy | Median / p95 seconds | Model calls | Input / output tokens |
+| 版本 | 检索方法 | 中间一题 / 95%的题不超过的耗时（秒） | 模型调用次数 | 输入 / 输出 token |
 | --- | --- | --- | --- | --- |
-| baseline | vector | 0.014 / 0.019 | 0 | None / None |
-| baseline | hybrid | 0.019 / 0.025 | 0 | None / None |
-| candidate | vector | 0.012 / 0.028 | 0 | None / None |
-| candidate | hybrid | 0.013 / 0.017 | 0 | None / None |
+| 最初版本 | vector | 0.014 / 0.019 | 0 | None / None |
+| 最初版本 | hybrid | 0.019 / 0.025 | 0 | None / None |
+| 本轮版本 | vector | 0.012 / 0.028 | 0 | None / None |
+| 本轮版本 | hybrid | 0.013 / 0.017 | 0 | None / None |

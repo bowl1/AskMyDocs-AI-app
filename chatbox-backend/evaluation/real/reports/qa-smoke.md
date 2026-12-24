@@ -1,41 +1,45 @@
-# AskMyDocs evaluation report
+# 问答系统测试记录
 
-Mode: `qa`. Generated: 2026-12-23T20:05:00.930471+00:00.
+读表提示：`hybrid` 是“按意思找＋按关键词找”，`vector` 只按意思找。比例列的 1.000 表示 100%；“参考页靠前程度”越接近 1，说明越早看到相关页面。括号中的题数是该项实际计入的题目数。找页和引用分数都不能代替事实检查。
+
+找页分数只看第一次查找。如果后来补查才找到答案，这里的找页分数不会上升；回答是否完整，还要结合答案表和逐题记录来看。
+
+测试内容：实际调用模型问答（`qa`）。记录时间：2026-12-23T20:05:00.930471+00:00。
 
 
-The law is a fixed historical text, not legal advice or a claim about current law. Reference-page mismatches may need manual review when other passages also support an answer.
-Offline ingestion can exceed public upload byte/chunk limits; those differences are recorded in metadata.
-This uses original PDFs with author-created reference questions; it is not an independently reviewed held-out benchmark.
+法规使用固定的旧版本，仅用于文档问答测试，不是现行法律咨询。有时另一页也能证明答案，和参考页不同不一定就是答错，需要查看原文。
+这次离线实验可以采用与网页上传不同的限制，具体差异记录在文末；不代表网页上传限制已放宽。
+测试用的是实际 PDF，问题和参考答案由本项目整理，没有请独立人员复核。这套题也参与了调试，不能用分数推断新文档上的表现。
 
-- Retrieval mode uses annotated standalone questions for follow-ups; it does not evaluate the question-rewrite model.
-- QA mode uses the real rewrite and answer chains. Phrase match is a lexical proxy, not factual correctness.
-- Citation metrics compare reference pages, not claim entailment. Unanswerable cases have no retrieval recall target.
-- Errors are reported separately and never count as successful refusals. Null means not measured/not applicable.
-- Runs are sequential with no repeated trials. Small latency differences should not be treated as statistically significant.
+- `retrieval` 只检查能否找到原文。追问题使用事先补全的问题，因此这项成绩不能证明系统能正确理解聊天历史。
+- `qa` 实际调用模型回答，也会处理聊天历史。自动评分只看答案有没有预期的词句，仍可能把答非所问的内容算对。
+- 引用评分只比较页码，不检查每句话是否真的由原文支持。文档没有答案的题不计入找页成绩。
+- 请求报错单独统计，不算“正确地拒绝回答”。`N/A` 或 `null` 表示没有可用成绩或不适用，不是零分。
+- 这份报告只记录一次依次运行的结果。少量耗时差异可能来自波动，不能据此认定某种方法一定更快。
 
-## Overall results
+## 总体结果
 
-| Strategy | Cases / errors | Page recall@4 | All evidence@4 | MRR@4 | Median seconds | p95 seconds |
+| 检索方法 | 题数 / 请求报错数 | 前4个片段覆盖参考页的比例 | 前4个片段找齐全部参考页的题目比例 | 参考页靠前程度 | 中间一题的耗时（秒） | 95%的题不超过的耗时（秒） |
 | --- | --- | --- | --- | --- | --- | --- |
 | vector | 1 / 0 | 1.000 | 1.000 | 1.000 | 1.2894 | 1.2894 |
 
-| Strategy | Reference phrase match | Citation page precision | Citation page recall | Correct refusal | False refusal | Input / output tokens |
+| 检索方法 | 答案包含预期词句的比例 | 所引页面中属于参考页的比例 | 参考页中被答案引用的比例 | 无答案题正确拒答的比例 | 有答案题却拒答的比例 | 输入 / 输出 token |
 | --- | --- | --- | --- | --- | --- | --- |
 | vector | 1.000 | 0.500 | 1.000 | N/A | 0.000 | 909 / 54 |
 
-Provider-reported usage is recorded per case in JSON, including whether all completed calls returned usage. Failed attempts may incur unreported tokens. Token counts exclude embeddings and are not an invoice.
+同名 JSON 保存每题的模型用量。token 是模型计算文本长度的单位，不等于字数；这里不含把 PDF 转成检索向量的开销，也不能当作账单。失败请求还可能有未记录的用量。
 
-## Results by category
+## 按题目类型看结果
 
-| Strategy | Category | Cases | Page recall@4 | All evidence@4 |
+| 检索方法 | 题目类型 | 题数 | 前4个片段覆盖参考页的比例 | 前4个片段找齐全部参考页的题目比例 |
 | --- | --- | --- | --- | --- |
-| vector | direct | 1 | 1.000 | 1.000 |
+| vector | 直接问答 | 1 | 1.000 | 1.000 |
 
-## Retrieval failures and errors
+## 第一次查找没有找齐参考页，或请求出错的题
 
-No missing reference pages in this run. This does not establish answer correctness.
+这次没有发现漏掉参考页的情况，但找到页码不等于回答正确。
 
-## Reproduction metadata
+## 本次运行使用的文件和设置
 
 ```json
 {

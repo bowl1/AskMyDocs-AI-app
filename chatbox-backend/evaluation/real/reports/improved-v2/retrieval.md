@@ -1,53 +1,57 @@
-# AskMyDocs evaluation report
+# 问答系统测试记录
 
-Mode: `retrieval`. Generated: 2026-12-23T21:14:23.015713+00:00.
+读表提示：`hybrid` 是“按意思找＋按关键词找”，`vector` 只按意思找。比例列的 1.000 表示 100%；“参考页靠前程度”越接近 1，说明越早看到相关页面。括号中的题数是该项实际计入的题目数。找页和引用分数都不能代替事实检查。
+
+找页分数只看第一次查找。如果后来补查才找到答案，这里的找页分数不会上升；回答是否完整，还要结合答案表和逐题记录来看。
+
+测试内容：只查找原文（`retrieval`）。记录时间：2026-12-23T21:14:23.015713+00:00。
 
 
-The law is a fixed historical text, not legal advice or a claim about current law. Reference-page mismatches may need manual review when other passages also support an answer.
-Offline ingestion bypasses the public API byte limit, but keeps its page/chunk limits; differences are recorded in metadata.
-This uses original PDFs with author-created reference questions; it is not an independently reviewed held-out benchmark.
+法规使用固定的旧版本，仅用于文档问答测试，不是现行法律咨询。有时另一页也能证明答案，和参考页不同不一定就是答错，需要查看原文。
+这里直接读取本地 PDF，因此可以测试超过网页上传大小限制的论文；页数和片段数限制仍保留。具体文件信息在文末。
+测试用的是实际 PDF，问题和参考答案由本项目整理，没有请独立人员复核。这套题也参与了调试，不能用分数推断新文档上的表现。
 
-- Retrieval mode uses annotated standalone questions for follow-ups; it does not evaluate the question-rewrite model.
-- QA mode uses the real rewrite and answer chains. Phrase match is a lexical proxy, not factual correctness.
-- Citation metrics compare reference pages, not claim entailment. Unanswerable cases have no retrieval recall target.
-- Errors are reported separately and never count as successful refusals. Null means not measured/not applicable.
-- Runs are sequential with no repeated trials. Small latency differences should not be treated as statistically significant.
+- `retrieval` 只检查能否找到原文。追问题使用事先补全的问题，因此这项成绩不能证明系统能正确理解聊天历史。
+- `qa` 实际调用模型回答，也会处理聊天历史。自动评分只看答案有没有预期的词句，仍可能把答非所问的内容算对。
+- 引用评分只比较页码，不检查每句话是否真的由原文支持。文档没有答案的题不计入找页成绩。
+- 请求报错单独统计，不算“正确地拒绝回答”。`N/A` 或 `null` 表示没有可用成绩或不适用，不是零分。
+- 这份报告只记录一次依次运行的结果。少量耗时差异可能来自波动，不能据此认定某种方法一定更快。
 
-## Overall results
+## 总体结果
 
-| Strategy | Cases / errors | Page recall@4 | All evidence@4 | MRR@4 | Median seconds | p95 seconds |
+| 检索方法 | 题数 / 请求报错数 | 前4个片段覆盖参考页的比例 | 前4个片段找齐全部参考页的题目比例 | 参考页靠前程度 | 中间一题的耗时（秒） | 95%的题不超过的耗时（秒） |
 | --- | --- | --- | --- | --- | --- | --- |
 | hybrid | 40 / 0 | 0.861 | 0.833 | 0.808 | 0.0185 | 0.0394 |
 
-## Results by category
+## 按题目类型看结果
 
-| Strategy | Category | Cases | Page recall@4 | All evidence@4 |
+| 检索方法 | 题目类型 | 题数 | 前4个片段覆盖参考页的比例 | 前4个片段找齐全部参考页的题目比例 |
 | --- | --- | --- | --- | --- |
-| hybrid | chinese_query | 2 | 0.000 | 0.000 |
-| hybrid | direct | 23 | 0.913 | 0.913 |
-| hybrid | follow_up | 2 | 1.000 | 1.000 |
-| hybrid | multi_page | 4 | 0.750 | 0.500 |
-| hybrid | table | 5 | 1.000 | 1.000 |
-| hybrid | unanswerable | 4 | N/A | N/A |
+| hybrid | 中文提问 | 2 | 0.000 | 0.000 |
+| hybrid | 直接问答 | 23 | 0.913 | 0.913 |
+| hybrid | 需要理解上文的追问 | 2 | 1.000 | 1.000 |
+| hybrid | 需要多个页面 | 4 | 0.750 | 0.500 |
+| hybrid | 查表格 | 5 | 1.000 | 1.000 |
+| hybrid | 文档里没有答案 | 4 | N/A | N/A |
 
-## Retrieval failures and errors
+## 第一次查找没有找齐参考页，或请求出错的题
 
-- `hybrid/t02`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p7, wind-federated-forecasting.pdf p4, wind-federated-forecasting.pdf p14, wind-federated-forecasting.pdf p4.
-- `hybrid/t06`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p17, wind-federated-forecasting.pdf p6, wind-federated-forecasting.pdf p15, wind-federated-forecasting.pdf p17.
-- `hybrid/t15`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p7, wind-federated-forecasting.pdf p7, wind-federated-forecasting.pdf p8, wind-federated-forecasting.pdf p7.
-- `hybrid/t16`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p16, wind-federated-forecasting.pdf p2, wind-federated-forecasting.pdf p4, wind-federated-forecasting.pdf p13.
-- `hybrid/z01`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p12, wind-federated-forecasting.pdf p12, wind-federated-forecasting.pdf p14, wind-federated-forecasting.pdf p17.
-- `hybrid/z02`: not all reference pages retrieved; retrieved: wind-federated-forecasting.pdf p17, gdpr-data-subject-rights-excerpt-en.pdf p1, gdpr-data-subject-rights-excerpt-en.pdf p5, wind-federated-forecasting.pdf p18.
+- `hybrid/t02`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第7页, wind-federated-forecasting.pdf 第4页, wind-federated-forecasting.pdf 第14页, wind-federated-forecasting.pdf 第4页.
+- `hybrid/t06`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第17页, wind-federated-forecasting.pdf 第6页, wind-federated-forecasting.pdf 第15页, wind-federated-forecasting.pdf 第17页.
+- `hybrid/t15`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第7页, wind-federated-forecasting.pdf 第7页, wind-federated-forecasting.pdf 第8页, wind-federated-forecasting.pdf 第7页.
+- `hybrid/t16`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第16页, wind-federated-forecasting.pdf 第2页, wind-federated-forecasting.pdf 第4页, wind-federated-forecasting.pdf 第13页.
+- `hybrid/z01`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第12页, wind-federated-forecasting.pdf 第12页, wind-federated-forecasting.pdf 第14页, wind-federated-forecasting.pdf 第17页.
+- `hybrid/z02`: 第一次查找没有找齐参考页；实际找到的页： wind-federated-forecasting.pdf 第17页, gdpr-data-subject-rights-excerpt-en.pdf 第1页, gdpr-data-subject-rights-excerpt-en.pdf 第5页, wind-federated-forecasting.pdf 第18页.
 
-### Relevant evidence not ranked first
+### 找到了参考页，但没有排在最前面的题
 
-- `hybrid/t01`: first relevant page reciprocal rank = 0.250. See JSON for ranked passages.
-- `hybrid/t10`: first relevant page reciprocal rank = 0.333. See JSON for ranked passages.
-- `hybrid/g05`: first relevant page reciprocal rank = 0.500. See JSON for ranked passages.
-- `hybrid/g09`: first relevant page reciprocal rank = 0.500. See JSON for ranked passages.
-- `hybrid/g11`: first relevant page reciprocal rank = 0.500. See JSON for ranked passages.
+- `hybrid/t01`: 首个参考页的位置得分为 0.250。 完整的片段顺序见同名 JSON。
+- `hybrid/t10`: 首个参考页的位置得分为 0.333。 完整的片段顺序见同名 JSON。
+- `hybrid/g05`: 首个参考页的位置得分为 0.500。 完整的片段顺序见同名 JSON。
+- `hybrid/g09`: 首个参考页的位置得分为 0.500。 完整的片段顺序见同名 JSON。
+- `hybrid/g11`: 首个参考页的位置得分为 0.500。 完整的片段顺序见同名 JSON。
 
-## Reproduction metadata
+## 本次运行使用的文件和设置
 
 ```json
 {
