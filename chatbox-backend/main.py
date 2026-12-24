@@ -29,6 +29,9 @@ lock = RLock()
 store_lock = RLock()
 MAX_BYTES = 10 * 1024 * 1024
 TTL = 24 * 3600
+# 全站每日付费额度（UTC 日）：提问计 1 次；摘要会逐块调用模型，按 10 次计。
+DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "200"))
+SUMMARY_UNITS = 10
 
 
 @contextmanager
@@ -38,6 +41,7 @@ def database():
     with lock, sqlite3.connect(str(Path(PERSIST_DIRECTORY) / "sessions.sqlite3")) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires REAL, requests INTEGER DEFAULT 0)")
         conn.execute("CREATE TABLE IF NOT EXISTS creation_limits (address TEXT PRIMARY KEY, window REAL, count INTEGER)")
+        conn.execute("CREATE TABLE IF NOT EXISTS daily_usage (day TEXT PRIMARY KEY, units INTEGER)")
         yield conn
 
 
@@ -50,12 +54,22 @@ def current_session(x_session_token: str = Header(default="")):
     return x_session_token
 
 
-def charge(session_id):
+def charge(session_id, units=0):
+    """扣减会话额度；units 是调用付费模型时占用的全站每日额度，上传不占用。"""
     with database() as conn:
         # 用条件 UPDATE 原子扣减额度，避免先读后写导致并发请求绕过配额。
         updated = conn.execute("UPDATE sessions SET requests=requests+1 WHERE token=? AND requests<30", (session_id,))
         if not updated.rowcount:
             raise HTTPException(429, "Daily session quota reached (30 operations).")
+        if not units:
+            return
+        day = time.strftime("%Y-%m-%d", time.gmtime())
+        conn.execute("INSERT OR IGNORE INTO daily_usage VALUES (?,0)", (day,))
+        # 与会话额度在同一事务内：全站额度不足时抛出异常，会话扣减一并回滚。
+        updated = conn.execute("UPDATE daily_usage SET units=units+? WHERE day=? AND units+?<=?",
+                               (units, day, units, DAILY_LIMIT))
+        if not updated.rowcount:
+            raise HTTPException(429, "This demo has reached its daily limit. Please try again tomorrow.")
 
 
 def validate_selection(session_id, document_ids):
@@ -91,7 +105,7 @@ def create_session(request: Request):
     now = time.time()
     address = request.client.host if request.client else "unknown"
     with database() as conn:
-        # 演示配额使用连接来源，不信任客户端可伪造的转发头；代理后可能共享额度。
+        # 地址由 uvicorn 确定：仅当连接来自 FORWARDED_ALLOW_IPS 中的代理时才采用转发头，客户端无法伪造。
         row = conn.execute("SELECT window,count FROM creation_limits WHERE address=?", (address,)).fetchone()
         if row and row[0] > now - 3600 and row[1] >= 10:
             raise HTTPException(429, "Too many new sessions. Try again later.")
@@ -156,7 +170,7 @@ def generate_text(body: RequestBody, session_id: str = Depends(current_session))
     if not body.intent.strip():
         raise HTTPException(400, "Please provide a question.")
     validate_selection(session_id, body.document_ids)
-    charge(session_id)
+    charge(session_id, units=1)
     try:
         reply, sources = answer_with_context(body.intent, body.language, body.style, session_id,
             body.document_ids, [message.model_dump() for message in body.history])
@@ -169,7 +183,7 @@ def generate_text(body: RequestBody, session_id: str = Depends(current_session))
 @app.post("/summarize")
 def summarize(body: SummaryRequest, session_id: str = Depends(current_session)):
     validate_selection(session_id, body.document_ids)
-    charge(session_id)
+    charge(session_id, units=SUMMARY_UNITS)
     try:
         reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids)
         return {"reply": reply, "covered_chunks": count, "coverage": "all selected text chunks"}
@@ -195,11 +209,11 @@ def ready():
     return {"status": "ready"}
 
 
-async def stream_operation(request, body, session_id, operation):
+async def stream_operation(request, body, session_id, operation, units):
     streaming.reserve(session_id)
     try:
         await run_in_threadpool(validate_selection, session_id, body.document_ids)
-        charge(session_id)
+        charge(session_id, units)
     except BaseException:
         streaming.release(session_id)
         raise
@@ -215,7 +229,7 @@ async def write_stream(request: Request, body: RequestBody, session_id: str = De
             body.document_ids, [message.model_dump() for message in body.history],
             on_event=emit, cancel_event=cancelled)
         return {"reply": reply, "sources": sources}
-    return await stream_operation(request, body, session_id, operation)
+    return await stream_operation(request, body, session_id, operation, units=1)
 
 
 @app.post("/summarize/stream")
@@ -224,7 +238,7 @@ async def summary_stream(request: Request, body: SummaryRequest, session_id: str
         reply, count = summarize_all_docs(body.language, body.style, session_id, body.document_ids,
             on_event=emit, cancel_event=cancelled)
         return {"reply": reply, "sources": [], "covered_chunks": count}
-    return await stream_operation(request, body, session_id, operation)
+    return await stream_operation(request, body, session_id, operation, units=SUMMARY_UNITS)
 
 
 @app.get("/samples/gdpr.pdf")

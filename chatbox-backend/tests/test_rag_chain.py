@@ -177,6 +177,35 @@ def test_stream_charge_once_and_complete(client, monkeypatch):
         assert conn.execute("SELECT requests FROM sessions WHERE token=?", (headers["X-Session-Token"],)).fetchone()[0] == 1
 
 
+def test_daily_limit_is_shared_and_rolls_back_session_quota(client, monkeypatch):
+    monkeypatch.setattr(main, "DAILY_LIMIT", 11)
+    monkeypatch.setattr(main, "answer_with_context", lambda *args, **kwargs: ("Answer", []))
+    monkeypatch.setattr(main, "summarize_all_docs", lambda *args, **kwargs: ("Summary", 1))
+    first, second = token(client), token(client)
+    assert client.post("/summarize/stream", headers=first, json={}).status_code == 200
+    assert client.post("/write/stream", headers=second, json={"intent": "question"}).status_code == 200
+    for path, body in (("/write/stream", {"intent": "q"}), ("/write", {"intent": "q"}), ("/summarize", {}), ("/summarize/stream", {})):
+        response = client.post(path, headers=second, json=body)
+        assert response.status_code == 429 and "daily limit" in response.json()["detail"]
+    main.charge(second["X-Session-Token"])  # 上传不占用付费额度
+    with main.database() as conn:
+        assert conn.execute("SELECT units FROM daily_usage").fetchall() == [(11,)]
+        # 被拒绝的四次请求不消耗会话额度：一次提问加一次上传。
+        assert conn.execute("SELECT requests FROM sessions WHERE token=?", (second["X-Session-Token"],)).fetchone()[0] == 2
+        conn.execute("UPDATE daily_usage SET day='2000-01-01'")
+    assert client.post("/write", headers=second, json={"intent": "question"}).status_code == 200
+
+
+@pytest.mark.parametrize("peer,expected", [("172.17.0.1", "203.0.113.7"), ("198.51.100.9", "198.51.100.9")])
+def test_forwarded_address_is_used_only_from_trusted_proxy(client, peer, expected):
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+    proxied = ProxyHeadersMiddleware(main.app, trusted_hosts="172.16.0.0/12")
+    with TestClient(proxied, client=(peer, 1234)) as visitor:
+        assert visitor.post("/sessions", headers={"X-Forwarded-For": "203.0.113.7"}).status_code == 200
+    with main.database() as conn:
+        assert conn.execute("SELECT address FROM creation_limits").fetchall() == [(expected,)]
+
+
 def test_ready_checks_config_and_does_not_call_model(client, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     assert client.get("/health").status_code == 200
