@@ -1,173 +1,78 @@
-# ✨ AskMyDocs - RAG Assistant
+# AskMyDocs
 
-AskMyDocs is a portfolio RAG application for PDF question answering. Upload documents into an isolated anonymous session, ask follow-up questions, and inspect cited source passages. Answers use evidence IDs validated against retrieved chunks; this checks source membership, not factual entailment, and does not guarantee hallucination-free answers.
+一个可查看原文依据的 PDF 问答作品集项目。上传文档后，可以连续追问、查看回答引用的页码和文字，也可以总结选中的文档。
 
----
+项目重点是把“找原文—回答—检查依据—评测—交付”做成可以检查和复现的完整流程。模型仍可能误判，当前实现不能保证所有答案正确。
 
-Live demo: https://askmydocument.vercel.app/
+[两分钟静音演示](docs/portfolio/demo.webm) · [演示讲稿](docs/portfolio/demo-script.md) · [架构说明](docs/architecture.md) · [运行与备份](docs/operations.md) · [真实 PDF 评测](chatbox-backend/evaluation/real/README.md)
 
----
+演示视频明确标记为已有真实评测答案的交互回放，展示上传、提问、引用查看、历史恢复和停止操作。它不代表实际模型响应速度。
 
-## 🚀 Features
+![点击引用查看原文（已有评测答案回放）](docs/portfolio/answer-with-source.png)
 
-- PDF upload and ingestion to Chroma (HuggingFace `intfloat/e5-small-v2` embeddings), with ruled and bordered tables stored as separate row/column passages
-- Hybrid vector + BM25 retrieval, with at most one follow-up search when part of a question is unanswered
-- Claim-based answers with evidence ID, support-quote and number checks, plus expandable source passages
-- Full-coverage hierarchical summaries of selected documents (up to 80 text chunks)
-- History-aware question rewriting, browser-persisted conversation history, tone/language controls
-- Session-scoped multi-document listing, selection, deletion, and content-based deduplication
-- One-click copy of responses
-- Reproducible retrieval and QA evaluation with per-case reports
+## 已实现
 
----
+- React + TypeScript 界面，FastAPI 后端，DeepSeek 生成与核对答案。
+- 用本地 `intfloat/e5-small-v2` 生成向量，Chroma 保存文字和向量，SQLite 保存匿名会话与配额。
+- 结合向量与 BM25 关键词检索；扩展同页相邻文字，缺少信息时最多补查一轮。
+- 按事实核对答案：模型判断支持关系，代码检查引用 ID、原文摘录和数字是否出现。通过后才逐条发给浏览器；点击引用能看到原文。
+- 回答与摘要有进度提示和停止按钮；上传显示实际传输进度，随后显示读取与索引状态。
+- 多文档选择、去重、删除；浏览器保存最近对话；有现成 GDPR 样例和问题。
+- 锁定依赖、CI、Docker 持久化卷、健康检查，以及备份恢复和上线失败回滚脚本。
 
-## ⚙️ Tech Stack
+## 本地运行
 
-| Category        | Technology                            |
-|-----------------|---------------------------------------|
-| Frontend        | React + TypeScript + Vite             |
-| Backend         | FastAPI, LangChain (LCEL)             |
-| Model           | LLM Chat API                     |
-| Embeddings      | HuggingFace `intfloat/e5-small-v2`    |
-| Vector Store    | ChromaDB                              |
-| Deployment      | Backend on AWS EC2 (Docker), Frontend on Vercel |
-
----
-
-## Local development
-
-Create a root `.env` using `.env.example`, then set `DEEPSEEK_API_KEY`.
+需要 Python 3.11、Node.js 22.12 以上、uv 0.14.0，以及 DeepSeek API 密钥。第一次安装及第一次上传需要联网下载依赖和 embedding 模型。
 
 ```bash
-python3 -m venv chatbox-backend/.venv
-source chatbox-backend/.venv/bin/activate
-pip install -r chatbox-backend/requirements.txt
+cp .env.example .env
+# 编辑 .env，填入 DEEPSEEK_API_KEY
+uv sync --project chatbox-backend --frozen --python 3.11
+npm ci
 npm ci --prefix chatbox-frontend
 bash run_local.sh
 ```
 
-Alternatively run `docker compose up --build`. Open http://localhost:4173. The first upload downloads the embedding model; internet access and model cache space are required. Set `VITE_API_URL` before building for a remotely hosted backend. It must be an address reachable from the user's browser.
+也可以运行 `docker compose up --build -d`，打开 http://localhost:4173 。Docker 使用同源 `/api/` 代理，保留数据与模型缓存，重建容器不会删除它们。旧版目录数据需要先备份再迁移，见[操作说明](docs/operations.md)。密钥始终保留在后端。
 
-Validation:
+打开应用后点击 **Try sample PDF**，再点击 **Try a sample question** 即可开始。两个评测 PDF 都保留在[仓库目录](chatbox-backend/evaluation/real/documents/)：论文 19 页，GDPR 节选 9 页。论文大于网页的 10 MB 上传限制，仅供离线评测读取。
+
+## 评测结果怎么看
+
+保留 40 道真实文档题：36 道有答案，4 道应拒答。[最新运行记录](chatbox-backend/evaluation/real/reports/improved-v2/qa.md)中，35/36 道命中预设答案短语，两次复跑均为 34/36；4 道应拒答题均拒答。详细问题和剩余缺陷见[复核说明](chatbox-backend/evaluation/real/reports/improved-v2/review.md)。
+
+这不是独立人工审核的答案准确率。短语出现不代表整句事实、单位和条件都正确；检索得分也只说明有没有找到参考原文。题目用于开发，仍需要更大的独立测试集与人工复核。此次交付改动没有重新运行付费模型评测，保留已有结果。
+
+## 检查代码
 
 ```bash
-(cd chatbox-backend && python -m pytest tests -q)
+uv run --project chatbox-backend --frozen pytest -c chatbox-backend/pyproject.toml chatbox-backend/tests -q
+npm run lint --prefix chatbox-frontend
 npm run build --prefix chatbox-frontend
+cd chatbox-frontend
+npx playwright install chromium
+npm run test:e2e
 ```
 
-### Sessions, data, and demo limits
+后端隔离测试覆盖核对规则、补查、会话、上传限制、摘要覆盖、SSE、并发与取消；不调用付费模型。浏览器测试重放已有真实评测答案，检查上传流程、引用、历史、停止和错误提示，也不作为新的质量分数。CI 还会构建前后端镜像。完整交付验收记录见 [delivery-check.md](docs/delivery-check.md)。
 
-- A server-issued bearer token identifies an anonymous session. The browser stores it and conversation history in localStorage. Treat the token as private; sessions do not provide account recovery or synchronization across browsers.
-- Sessions expire 24 hours after creation. Expired vectors are cleaned up when a new session is created; expiry denies access immediately, but deletion is not scheduled in the background.
-- Limits: 5 PDFs per session, 10 MB / 100 pages / 400 chunks per PDF, 30 upload/question/summary operations per session. Failed operations may consume quota. New session creation is limited to 10 per source IP per hour. This is a demo safeguard, not distributed abuse protection; a shared reverse proxy may make clients share this limit.
-- Select document checkboxes to narrow questions and summaries; selecting none searches all documents in this session. Changing scope or deleting a document clears the conversation. Clear history starts a new conversation while retaining uploaded documents.
-- Summaries cover every selected text chunk, with hierarchical reduction. Selections above 80 chunks are rejected explicitly. Summaries are lossy and do not currently include verified citations.
-- Scanned/image-only and encrypted PDFs are unsupported. No OCR is performed. PDF tables and complex layouts may lose structure.
-- The backend stores extracted text and vectors, not original PDF files. Source passages can be expanded; opening an original PDF at its page is not implemented.
-- Retrieved passages and conversation history are sent to DeepSeek. Avoid uploading confidential material to the public demo.
-- Persistent data lives in `DATA_DIR` (default `./chroma_db`, relative to the backend working directory). Compose uses a host mount; the EC2 workflow uses the `chatbox-data` named volume. Existing legacy vectors without session metadata are excluded; re-upload old PDFs. Before replacing an existing deployment, back up any data stored only inside its old container.
-- Configure `CORS_ORIGINS` for the actual frontend URL. Existing clients of `/delete_files` must switch to `DELETE /documents/{document_id}`. All document/QA endpoints require `X-Session-Token`, obtained via `POST /sessions`.
+## 主要边界
 
-### Current verification scope
+- 匿名会话 24 小时过期；每会话 5 份 PDF，每份最多 10 MB / 100 页 / 400 块，共 30 次上传、问答或摘要操作。失败或取消也可能消耗额度。
+- 停止会中断浏览器连接，并阻止后续步骤；已经发给服务商的调用仍可能完成和计费。SSE 操作最多运行 300 秒；同一会话最多一个，服务最多四个。后端目前只支持单个 worker 的协调方式。
+- 摘要覆盖选中的全部正文块，上限 80 块；没有逐条事实核对和引用。扫描件不做 OCR，复杂表格仍可能解析不完整。
+- 浏览器历史不是账号记忆。文档和向量按会话隔离，原始上传 PDF 不长期保存。过期数据在创建新会话时清理，没有定时清理服务。
+- 检索片段和最近对话会发送到 DeepSeek。引用、摘录和数字检查不能证明语义、单位或计算关系正确；生成与核对使用同一模型服务，可能有共同盲点。
 
-Automated tests cover citation rejection, history-aware retrieval inputs, session-scoped vector filters, unauthorized access, quota/expiry handling, upload bounds, deduplication, and full summary coverage. Model calls and vector storage are mocked in this suite; live model quality and end-to-end browser behavior require separate validation. The retained [real-document evaluation](chatbox-backend/evaluation/README.md) uses the original research paper and a 9-page GDPR excerpt with 40 reference questions. Its [live QA report](chatbox-backend/evaluation/real/reports/qa.md) and [review notes](chatbox-backend/evaluation/real/reports/review.md) distinguish lexical/citation metrics from factual correctness. The earlier synthetic corpus and reports have been removed.
+## 代码入口
 
----
-
-## 🧭 Project Structure
-
-```
-.
-├── chatbox-backend/          # Backend
-│   ├── main.py               # FastAPI entrypoint
-│   ├── langchain_runner/     # LangChain pipelines
-│   │   ├── chains.py         # Chain assembly
-│   │   ├── qa.py             # RAG QA flow
-│   │   ├── summarize.py      # Library/document summaries
-│   │   ├── prompts.py        # Prompt templates
-│   │   └── vectorstore.py    # Chroma ingestion + retrieval
-│   ├── tests/                # Backend tests
-│   ├── startup.sh            # Container startup helper
-│   ├── requirements.txt      # Python deps
-│   └── dockerfile            # Backend container
-
-├── chatbox-frontend/         # Frontend
-│   ├── src/                  # React/Vite UI
-│   │   ├── components/       # UI blocks
-│   │   ├── lib/              # Client helpers (e.g., utils)
-│   │   ├── assets/           # UI assets (not README screenshots)
-│   │   ├── api.ts            # API client
-│   │   └── App.tsx           # App shell
-│   └── Dockerfile            # Frontend container
-├── docker-compose.yml        # Local orchestration (frontend + backend with embedded Chroma)
-├── run_local.sh              # Helper to launch locally
-```
-
----
-
-
-## 📂 Architecture Overview
-
-### Backend (FastAPI + LangChain)
-1) PDF ingest → split + embed → Chroma vector store  
-2) Query → hybrid retriever → context assembly  
-3) Claim generation → independent support check → server-side quote and number validation → one follow-up search if parts are missing
-4) Answer with sources or refusal  
-5) Full-coverage hierarchical summarization within demo limits
-
-### Frontend (React/Vite)
-1) Upload PDFs and trigger ingestion  
-2) Chat UI for RAG QA with inline citations  
-3) Conversation history, tone/language controls, copy-to-clipboard  
-4) API calls to backend RAG endpoints
-
-
----
-
-### Web UI
-
-#### demo
-![Demo GIF](./images/demo-web.gif)
-
-#### Screenshots
-
-#### 📄 User Case: 
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="images/web1.png" alt="Web UI 1">  
-</div>
-
-#### 📄 Summarize: 
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="images/web2.png" alt="Web UI 2">  
-</div>
-
-#### 📄 Question: 
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="images/web3.png" alt="Web UI 3" >    
-</div>
-
-#### ⚠️ No Matched Answer:
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="images/web4.png" alt="Web UI 4">  
-</div>
-
-
----
-
-### Mobile UI
-
-#### demo
-
-![Demo GIF](./images/demo-mobile.gif)
-
-#### Screenshots
-
-<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-  <img src="images/mobile1.png" alt="mobile UI 1" width="300">  
-  <img src="images/mobile2.png" alt="mobile UI 2" width="300">  
-</div>
-
-
-## Real-document evaluation
-
-The [real PDF dataset](chatbox-backend/evaluation/real/README.md) includes the original 19-page research paper and a 9-page GDPR rights excerpt, retained in the repository. It has separate questions, source fingerprints, original-page mappings, and reports. The paper exceeds the public API's 10 MB upload limit; offline evaluation reads it directly without changing that limit.
+| 目录 | 内容 |
+| --- | --- |
+| `chatbox-backend/main.py` | API、会话与配额 |
+| `chatbox-backend/langchain_runner/` | 检索、问答、核对与摘要 |
+| `chatbox-backend/streaming.py` | SSE 传输、并发名额与取消 |
+| `chatbox-backend/evaluation/` | 原始 PDF、参考题和实验报告 |
+| `chatbox-frontend/src/` | 上传、回答、引用与历史界面 |
+| `chatbox-frontend/e2e/` | 浏览器测试与演示录制 |
+| `scripts/` | 备份、恢复与部署 |
+| `docs/` | 架构、操作手册、验收和展示材料 |
