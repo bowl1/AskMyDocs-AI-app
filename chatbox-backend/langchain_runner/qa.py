@@ -1,8 +1,8 @@
 import json
-import re
 import time
 from .chains import get_chain
 from .vectorstore import retrieve, expand_context
+from .grounding import parse_claims, parse_json, supported_claims
 
 REFUSAL = "I cannot find the answer in the provided documents."
 
@@ -49,24 +49,32 @@ def answer_with_context(question, language, style, session_id, document_ids=None
                            "page": doc.metadata["page"], "text": doc.page_content}
                           for key, doc in evidence.items()], ensure_ascii=False)
     raw = invoke("qa", {"question": question, "context": context,
-                                  "history": history_text, "language": language, "style": style}).strip()
+                        "history": history_text, "language": language, "style": style}).strip()
     try:
-        # 兼容模型为 JSON 添加的代码围栏；其他无法解析的输出统一拒答。
-        if raw.startswith("```json") and raw.endswith("```"):
-            raw = raw[7:-3].strip()
-        result = json.loads(raw)
-        answer, citations = result["answer"], result["citation_ids"]
-        if not isinstance(answer, str) or not isinstance(citations, list):
+        claims = parse_claims(raw, evidence)
+        if not claims:
             return REFUSAL, []
-        # 只接受本次检索提供的证据；这验证来源存在，不验证答案是否被原文蕴含。
-        if not citations or any(not isinstance(key, str) or key not in evidence for key in citations):
+        # 同一证据只发送一次，避免多个论断重复携带长原文增加 token。
+        cited_ids = list(dict.fromkeys(key for claim in claims for key in claim["citation_ids"]))
+        verification_input = json.dumps({"claims": [
+            {"claim_index": index, "text": claim["text"], "citation_ids": claim["citation_ids"]}
+            for index, claim in enumerate(claims)],
+            "evidence": [{"citation_id": key, "text": evidence[key].page_content} for key in cited_ids]}, ensure_ascii=False)
+        verified = invoke("verify", {"claims": verification_input}).strip()
+        accepted, rejected = supported_claims(claims, verified, evidence, question)
+        if diagnostics is not None:
+            diagnostics["verification"] = {"proposed": len(claims), "accepted": len(accepted),
+                "claims": claims, "verdicts": parse_json(verified)["verdicts"], "rejected": rejected}
+        if not accepted:
             return REFUSAL, []
-        # 正文引用和结构化列表必须一致，避免正文出现未声明的引用。
-        inline = set(re.findall(r"\[(C\d+)\]", answer))
-        if inline != set(citations) or not answer.strip():
-            return REFUSAL, []
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError):
+        # 结构或支持摘录无法核对时拒答，不把未核验的输出返回给用户。
+        if diagnostics is not None:
+            diagnostics["verification_error"] = "invalid_output"
         return REFUSAL, []
+    answer = "\n".join(claim["text"].strip() + " " + "".join(f"[{key}]" for key in dict.fromkeys(claim["citation_ids"]))
+                       for claim in accepted)
+    citations = [key for claim in accepted for key in claim["citation_ids"]]
     # 保留首次引用顺序并去重，仅返回实际声明引用的证据及原文。
     sources = [{"id": key, "document_id": evidence[key].metadata["document_id"],
                 "page": evidence[key].metadata["page"], "source": evidence[key].metadata["source"],

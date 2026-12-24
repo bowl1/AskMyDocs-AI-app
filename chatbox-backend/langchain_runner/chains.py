@@ -10,7 +10,7 @@ load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env")
 
 
 # 按链名称缓存客户端：首次调用才初始化，导入模块和运行隔离测试时不需要密钥。
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=5)
 def get_chain(name):
     key = os.getenv("DEEPSEEK_API_KEY")
     if not key:

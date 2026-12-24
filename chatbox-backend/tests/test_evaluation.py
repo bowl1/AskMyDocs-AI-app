@@ -98,9 +98,12 @@ def test_qa_diagnostics_record_real_search_inputs_without_changing_response(monk
     retrieve = MagicMock(return_value=[evidence])
     monkeypatch.setattr(qa, "retrieve", retrieve)
     chain = MagicMock()
-    chain.invoke.return_value = '{"answer":"Fact [C1]","citation_ids":["C1"]}'
-    monkeypatch.setattr(qa, "get_chain", lambda name: chain)
+    chain.invoke.return_value = '{"claims":[{"text":"Fact","citation_ids":["C1"]}]}'
+    verify = MagicMock()
+    evidence.page_content = "Fact in this document."
+    verify.invoke.return_value = '{"verdicts":[{"claim_index":0,"status":"supported","evidence":[{"citation_id":"C1","quote":"Fact in this document."}]}]}'
     monkeypatch.setattr(qa, "expand_context", lambda docs, *args: docs)
+    monkeypatch.setattr(qa, "get_chain", lambda name: verify if name == "verify" else chain)
     trace = {}
     answer, sources = qa.answer_with_context("Question", "English", "Formal", "alice",
         retrieval_strategy="hybrid", diagnostics=trace)

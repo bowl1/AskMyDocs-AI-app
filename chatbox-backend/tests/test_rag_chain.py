@@ -20,9 +20,9 @@ def evidence():
 
 
 @pytest.mark.parametrize("result", [
-    '{"answer":"Invented (page 999)","citation_ids":["C99"]}',
-    '{"answer":"Invented (page 2)","citation_ids":[]}',
-    '{"answer":"Fact [C2]","citation_ids":["C1"]}',
+    '{"claims":[{"text":"Invented","citation_ids":["C99"]}]}',
+    '{"claims":[{"text":"Invented","citation_ids":[]}]}',
+    '{"claims":[{"text":"Fact [C2]","citation_ids":["C1"]}]}',
     'not JSON', '[]',
 ])
 def test_invalid_citations_are_refused(monkeypatch, evidence, result):
@@ -36,10 +36,12 @@ def test_invalid_citations_are_refused(monkeypatch, evidence, result):
 def test_citations_and_history(monkeypatch, evidence):
     retrieve = MagicMock(return_value=[evidence])
     monkeypatch.setattr(qa, "retrieve", retrieve)
-    rewrite, answer = MagicMock(), MagicMock()
+    rewrite, answer, verify = MagicMock(), MagicMock(), MagicMock()
     rewrite.invoke.return_value = "What are Canopy's limitations?"
-    answer.invoke.return_value = json.dumps({"answer": "Clustering [C1]", "citation_ids": ["C1"]})
-    monkeypatch.setattr(qa, "get_chain", lambda name: rewrite if name == "rewrite" else answer)
+    answer.invoke.return_value = json.dumps({"claims": [{"text": "Clustering", "citation_ids": ["C1"]}]})
+    verify.invoke.return_value = json.dumps({"verdicts": [{"claim_index": 0, "status": "supported",
+        "evidence": [{"citation_id": "C1", "quote": evidence.page_content}]}]})
+    monkeypatch.setattr(qa, "get_chain", lambda name: {"rewrite": rewrite, "qa": answer, "verify": verify}[name])
     reply, sources = qa.answer_with_context("Its limitations?", "English", "Formal", "alice", ["doc1"],
                                            [{"role": "user", "content": "Explain Canopy"}])
     retrieve.assert_called_once_with("What are Canopy's limitations?", "alice", ["doc1"])
