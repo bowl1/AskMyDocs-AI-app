@@ -316,7 +316,9 @@ test("a flagged document shows a warning and a summary shows its sources", async
   await setup(page);
   await page.route("**/api/documents", (route) =>
     route.fulfill({
-      json: { documents: [{ ...document, flagged_pages: [3] }] },
+      json: {
+        documents: [{ ...document, flagged_pages: [3], ocr_pages: [2, 3] }],
+      },
     }),
   );
   const text = "Replies are due in one month. [C1]";
@@ -340,6 +342,9 @@ test("a flagged document shows a warning and a summary shows its sources", async
   );
   await page.reload();
   await expect(page.getByText(/Page 3 has text that looks like/)).toBeVisible();
+  await expect(
+    page.getByText(/2 scanned pages were read with OCR/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Summarize PDF" }).click();
   await expect(
     page.getByText("1 claim checked against 1 passage"),

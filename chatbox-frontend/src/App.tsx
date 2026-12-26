@@ -354,6 +354,15 @@ const Home = () => {
                       <span className="whitespace-nowrap text-[13px] text-slate-600">
                         ({doc.chunks} chunks)
                       </span>
+                      {!!doc.ocr_pages?.length && (
+                        <span className="mt-1 block text-[13px] text-slate-600">
+                          {doc.ocr_pages.length === 1
+                            ? "1 scanned page was"
+                            : `${doc.ocr_pages.length} scanned pages were`}{" "}
+                          read with OCR. Check names and numbers against the
+                          original.
+                        </span>
+                      )}
                       {!!doc.flagged_pages?.length && (
                         <span className="mt-1 block text-[13px] text-amber-800">
                           Page {doc.flagged_pages.join(", ")} has text that

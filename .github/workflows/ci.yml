@@ -13,6 +13,7 @@ jobs:
         with:
           version: "0.14.0"
           enable-cache: true
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-dan tesseract-ocr-chi-sim
       - run: uv sync --project chatbox-backend --frozen --python 3.11
       - run: uv run --project chatbox-backend --frozen pytest -c chatbox-backend/pyproject.toml chatbox-backend/tests -q
         env:

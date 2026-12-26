@@ -23,6 +23,8 @@ export type StoredDocument = {
   chunks: number;
   // Pages with text that looks like instructions to an AI; absent on old data.
   flagged_pages?: number[];
+  // Scanned pages whose text was read with OCR; absent on old data.
+  ocr_pages?: number[];
 };
 // Vite 在构建时替换环境变量，部署后修改容器环境不会改变已生成的前端代码。
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";

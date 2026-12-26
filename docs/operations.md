@@ -13,6 +13,8 @@ npm ci --prefix chatbox-frontend
 bash run_local.sh
 ```
 
+Docker 镜像已包含 OCR。本地直接运行时，识别扫描件需另装 Tesseract：macOS 用 `brew install tesseract tesseract-lang`，Debian/Ubuntu 用 `apt install tesseract-ocr tesseract-ocr-dan tesseract-ocr-chi-sim`；不装也能运行，只是扫描页会被跳过。
+
 打开终端打印的前端地址。端口冲突时设置 `BACKEND_PORT=8001 bash run_local.sh`；脚本不会自行使用其他进程。退出脚本会关闭本次启动的前后端。若安装时已有其他 Python 版本的 `.venv`，建议用 `uv sync --project chatbox-backend --frozen --python 3.11` 重新同步。
 
 `uv.lock` 锁定直接和间接依赖，`requirements.txt` 由同一锁文件导出并带哈希。更新依赖时先修改 `pyproject.toml`，再执行 `uv lock --project chatbox-backend` 和 `uv export --project chatbox-backend --frozen --no-dev --no-emit-project --output-file chatbox-backend/requirements.txt`，测试通过后一起提交。Linux 使用官方 PyTorch CPU 包。Node 依赖分别由根目录和前端的 `package-lock.json` 锁定。

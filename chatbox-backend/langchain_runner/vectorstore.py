@@ -11,6 +11,7 @@ from langchain_core.documents import Document
 from pypdf import PdfReader
 from .chunking import CHUNKING_VERSION, sentence_span, split_page
 from .extraction import extract_pages
+from .ocr import read_scanned_pages
 from .safety import find_injections
 from .tables import extract_tables
 
@@ -55,11 +56,13 @@ def list_documents(session_id):
     grouped = {}
     for doc in session_docs(session_id):
         meta = doc.metadata
-        item = grouped.setdefault(meta["document_id"], {"id": meta["document_id"], "name": meta["source"], "chunks": 0, "flagged_pages": set()})
+        item = grouped.setdefault(meta["document_id"], {"id": meta["document_id"], "name": meta["source"], "chunks": 0, "flagged_pages": set(), "ocr_pages": set()})
         item["chunks"] += 1
         if meta.get("flagged"):
             item["flagged_pages"].add(meta["page"])
-    return [{**item, "flagged_pages": sorted(item["flagged_pages"])} for item in grouped.values()]
+        if meta.get("ocr"):
+            item["ocr_pages"].add(meta["page"])
+    return [{**item, "flagged_pages": sorted(item["flagged_pages"]), "ocr_pages": sorted(item["ocr_pages"])} for item in grouped.values()]
 
 
 def add_pdf_to_vectorstore(file_bytes, filename, session_id):
@@ -77,6 +80,9 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         raise ValueError(f"PDF must have at most {MAX_PAGES} pages.")
     texts, metadata, ids = [], [], []
     pages = extract_pages(file_bytes)
+    # 扫描页用本机 OCR 补上文字，之后与普通页走同样的检查、切块和检索。
+    scanned = read_scanned_pages(file_bytes, pages)
+    pages = [scanned.get(number, text) for number, text in enumerate(pages, 1)]
     # 入库只做标记，供界面提醒；真正的移除在每次发给模型之前进行。
     flagged = {number for number, text in enumerate(pages, 1) if find_injections(text)}
 
@@ -88,6 +94,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         metadata.append({"session_id": session_id, "document_id": document_id,
                          "source": filename, "page": page_number,
                          "paragraph": paragraph, "chunk_order": index, "kind": kind, "flagged": page_number in flagged,
+                         "ocr": page_number in scanned,
                          "chunking_version": CHUNKING_VERSION})
 
     for page_number, text in enumerate(pages, 1):
@@ -97,7 +104,7 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
                 if len(texts) > MAX_CHUNKS:
                     raise ValueError(f"PDF exceeds the demo limit of {MAX_CHUNKS} text chunks.")
     if not texts:
-        raise ValueError("No readable text found. Scanned PDFs require OCR and are not supported yet.")
+        raise ValueError("No readable text found. If this is a scan, it may be blank or too unclear to read.")
     # 表格另存为保留行列的独立块；正文块不变。它们是补充内容，达到上限时不因此拒绝整份文档。
     table_chunks = [(chunk, page) for page, chunks in extract_tables(file_bytes).items() for chunk in chunks]
     for chunk, page_number in table_chunks[:MAX_CHUNKS - len(texts)]:
@@ -109,7 +116,8 @@ def add_pdf_to_vectorstore(file_bytes, filename, session_id):
         # 入库可能部分成功；按会话和文档清理，避免重试时留下不完整索引。
         store.delete(where=scope(session_id, [document_id]))
         raise
-    return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False, "flagged_pages": sorted(flagged)}
+    return {"id": document_id, "name": filename, "chunks": len(texts), "duplicate": False,
+            "flagged_pages": sorted(flagged), "ocr_pages": sorted(scanned)}
 
 
 def retrieve(question, session_id, document_ids=None, strategy=None, exclude=frozenset()):

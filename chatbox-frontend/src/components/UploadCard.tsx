@@ -90,7 +90,7 @@ const UploadCard = ({
         <div role="status" className="mt-2 text-[13px] text-slate-600">
           {progress < 100
             ? `Uploading: ${progress}%`
-            : "Reading and indexing PDF…"}
+            : "Reading and indexing PDF… Scanned pages take longer."}
           {progress < 100 && (
             <progress
               aria-label="Upload progress"
