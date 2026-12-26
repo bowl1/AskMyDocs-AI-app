@@ -248,4 +248,5 @@ def sample_pdf():
     path = Path(__file__).parent / "evaluation/real/documents/gdpr-data-subject-rights-excerpt-en.pdf"
     if not path.is_file():
         raise HTTPException(404, "Sample document is unavailable.")
-    return FileResponse(path, media_type="application/pdf", filename="gdpr-rights-sample.pdf")
+    return FileResponse(path, media_type="application/pdf", filename="gdpr-rights-sample.pdf",
+                        content_disposition_type="inline")

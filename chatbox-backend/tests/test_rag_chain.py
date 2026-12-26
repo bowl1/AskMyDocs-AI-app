@@ -260,4 +260,6 @@ def test_public_sample_is_a_real_small_pdf(client):
     response = client.get("/samples/gdpr.pdf")
     assert response.status_code == 200
     assert response.content.startswith(b"%PDF-")
+    # inline 让浏览器直接预览，attachment 会变成下载。
+    assert response.headers["content-disposition"].startswith("inline")
     assert len(response.content) < main.MAX_BYTES

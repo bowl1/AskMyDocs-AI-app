@@ -354,3 +354,18 @@ test("a flagged document shows a warning and a summary shows its sources", async
     "Replies are due in one month.",
   );
 });
+
+test("the sample PDF can be previewed before and after loading it", async ({
+  page,
+}) => {
+  await setup(page);
+  const preview = page.getByRole("link", { name: /Preview sample PDF/ });
+  await expect(preview).toHaveAttribute("href", "/api/samples/gdpr.pdf");
+  await expect(preview).toHaveAttribute("target", "_blank");
+  await page
+    .getByRole("button", { name: "Try sample PDF", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "gdpr-rights-sample.pdf" }),
+  ).toHaveAttribute("href", "/api/samples/gdpr.pdf");
+});

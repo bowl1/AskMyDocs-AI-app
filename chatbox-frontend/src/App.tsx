@@ -10,6 +10,8 @@ import { Textarea } from "./components/ui/textarea";
 import {
   streamAnswer,
   getSamplePdf,
+  SAMPLE_NAME,
+  SAMPLE_URL,
   type StreamEvent,
   uploadPdf,
   deleteDocument,
@@ -348,9 +350,22 @@ const Home = () => {
                       />
                     )}
                     <span className="min-w-0 break-words">
-                      <span className="font-medium text-slate-900">
-                        {doc.name}
-                      </span>{" "}
+                      {/* Uploaded PDFs are not kept, so only the sample can be opened. */}
+                      {doc.name === SAMPLE_NAME ? (
+                        <a
+                          href={SAMPLE_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Preview PDF in a new tab"
+                          className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                        >
+                          {doc.name}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-slate-900">
+                          {doc.name}
+                        </span>
+                      )}{" "}
                       <span className="whitespace-nowrap text-[13px] text-slate-600">
                         ({doc.chunks} chunks)
                       </span>
@@ -393,15 +408,26 @@ const Home = () => {
             uploadMsg={uploadMsg}
           />
           {!documents.length && (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={busy}
-              onClick={trySample}
-              className="-ml-3 text-blue-700 shadow-none hover:bg-white"
-            >
-              Try sample PDF
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={trySample}
+                className="-ml-3 text-blue-700 shadow-none hover:bg-white"
+              >
+                Try sample PDF
+              </Button>
+              <a
+                href={SAMPLE_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Preview sample PDF in a new tab"
+                className="rounded px-2 py-1 text-[13px] text-slate-600 underline underline-offset-2 hover:text-slate-900"
+              >
+                Preview
+              </a>
+            </div>
           )}
           <details className="text-[13px] leading-relaxed text-slate-600">
             <summary className="cursor-pointer hover:text-slate-900">

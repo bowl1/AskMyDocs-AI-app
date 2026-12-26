@@ -178,10 +178,13 @@ export async function streamAnswer(
   }
 }
 
+export const SAMPLE_NAME = "gdpr-rights-sample.pdf";
+export const SAMPLE_URL = `${API_BASE}/samples/gdpr.pdf`;
+
 export async function getSamplePdf(): Promise<File> {
-  const res = await fetch(`${API_BASE}/samples/gdpr.pdf`);
+  const res = await fetch(SAMPLE_URL);
   if (!res.ok) throw new Error("The sample PDF is unavailable.");
-  return new File([await res.blob()], "gdpr-rights-sample.pdf", {
+  return new File([await res.blob()], SAMPLE_NAME, {
     type: "application/pdf",
   });
 }
