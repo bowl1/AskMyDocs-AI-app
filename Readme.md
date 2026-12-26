@@ -1,88 +1,206 @@
 # AskMyDocs
 
-一个可查看原文依据的 PDF 问答作品集项目。上传文档后，可以连续追问、查看回答引用的页码和文字，也可以总结选中的文档。
+**Ask questions about your PDFs and see the exact sentence behind each answer.**
 
-项目重点是把“找原文—回答—检查依据—评测—交付”做成可以检查和复现的完整流程。模型仍可能误判，当前实现不能保证所有答案正确。
+[![CI](https://github.com/bowl1/AskMyDocs-AI-app/actions/workflows/ci.yml/badge.svg)](https://github.com/bowl1/AskMyDocs-AI-app/actions/workflows/ci.yml)
 
-[两分钟静音演示](docs/portfolio/demo.webm) · [演示讲稿](docs/portfolio/demo-script.md) · [架构说明](docs/architecture.md) · [运行与备份](docs/operations.md) · [真实 PDF 评测](chatbox-backend/evaluation/real/README.md)
+AskMyDocs is a retrieval-augmented question-answering app. The model drafts an answer as separate claims, a second model call checks each claim against the PDF text, and code verifies the citations, quotes and numbers. Only claims that pass are shown.
 
-演示视频明确标记为已有真实评测答案的交互回放，展示上传、提问、引用查看、历史恢复和停止操作。它不代表实际模型响应速度。
+The demo and screenshot replay a saved evaluation answer, so they do not show live response times.
 
-![点击引用查看原文（已有评测答案回放）](docs/portfolio/answer-with-source.png)
+[Try it](#try-it) · [How it works](#how-it-works) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Quick start](#quick-start)
 
-## 已实现
+![Demo: load a sample PDF, ask a question and open the highlighted source](docs/portfolio/demo.gif)
 
-- React + TypeScript 界面，FastAPI 后端，DeepSeek 生成与核对答案。
-- 用本地 `intfloat/e5-small-v2` 生成向量，Chroma 保存文字和向量，SQLite 保存匿名会话与配额。
-- 结合向量与 BM25 关键词检索；扩展同页相邻文字，缺少信息时最多补查一轮。
-- 按事实核对答案：模型判断支持关系，代码检查引用 ID、原文摘录和数字是否出现。通过后才逐条发给浏览器；点击引用能看到原文。
-- 回答与摘要有进度提示和停止按钮；上传显示实际传输进度，随后显示读取与索引状态。
-- 多文档选择、去重、删除；浏览器保存最近对话；有现成 GDPR 样例和问题。
-- 锁定依赖、CI、Docker 持久化卷、健康检查，以及备份恢复和上线失败回滚脚本。
+## Try it
 
-## 本地运行
+Open the live demo: **https://askmydocument.vercel.app**
 
-需要 Python 3.11、Node.js 22.12 以上、uv 0.14.0，以及 DeepSeek API 密钥。第一次安装及第一次上传需要联网下载依赖和 embedding 模型。
+Click **Try sample PDF**, then **Try a sample question**. The sample is a 9-page excerpt from the GDPR.
 
-```bash
-cp .env.example .env
-# 编辑 .env，填入 DEEPSEEK_API_KEY
-uv sync --project chatbox-backend --frozen --python 3.11
-npm ci
-npm ci --prefix chatbox-frontend
-bash run_local.sh
+## Features
+
+- **Checked answers**: each claim links to its source page, with the supporting text highlighted.
+- **Hybrid retrieval**: vector search and BM25 are combined, then widened with neighbouring text.
+- **One follow-up search**: if part of the question is unanswered, the app searches once more, then says what it could not find.
+- **Follow-up questions**: questions that depend on earlier messages are rewritten before retrieval.
+- **Cited summaries**: every text chunk in the selected documents is read, and each summary point is checked the same way.
+- **Guardrails**: question screening, removal of instruction-like text from documents, and masking of common personal data formats before model calls.
+- **Streaming and stop**: checked claims appear as they pass, and a run can be stopped midway.
+- **Scanned PDFs**: pages without text are read on the server with Tesseract OCR in English, Danish and Simplified Chinese, and the app says how many pages were read this way.
+- **Languages**: answers in English, Danish or Chinese.
+
+![An answer with its cited passage highlighted in the Sources panel](docs/portfolio/answer-with-source.png)
+
+## How it works
+
+```mermaid
+flowchart LR
+  Q[Question] --> RW[Rewrite follow-up<br/>and screen]
+  RW --> R[Hybrid retrieval<br/>vector + BM25]
+  R --> G[Mask personal data<br/>strip instructions]
+  G --> D[Draft claims<br/>with citations]
+  D --> V[Model checks<br/>each claim]
+  V --> C[Code checks citations,<br/>quotes and numbers]
+  C -->|passed| A[Stream to browser]
+  C -->|something missing,<br/>one retry| R
 ```
 
-也可以运行 `docker compose up --build -d`，打开 http://localhost:4173 。Docker 使用同源 `/api/` 代理，保留数据与模型缓存，重建容器不会删除它们。旧版目录数据需要先备份再迁移，见[操作说明](docs/operations.md)。密钥始终保留在后端。
+The workflow is fixed: the model does not choose its own tools or steps, and there is at most one extra search. This keeps cost bounded and each step testable.
 
-打开应用后点击 **Try sample PDF**，再点击 **Try a sample question** 即可开始。两个评测 PDF 都保留在[仓库目录](chatbox-backend/evaluation/real/documents/)：论文 19 页，GDPR 节选 9 页。论文大于网页的 10 MB 上传限制，仅供离线评测读取。
+## Architecture
 
-## 评测结果怎么看
+```mermaid
+flowchart LR
+  B[React app] -->|HTTPS and SSE| API[FastAPI]
+  API --> S[(SQLite<br/>sessions and quotas)]
+  API --> P[PDF parsing<br/>and chunking]
+  P --> E[Local E5<br/>embeddings]
+  E --> C[(Chroma<br/>text and vectors)]
+  API --> W[Answer and<br/>summary workflow]
+  W --> C
+  W --> M[DeepSeek API]
+```
 
-保留 40 道真实文档题：36 道有答案，4 道应拒答。[改进版运行记录](chatbox-backend/evaluation/real/reports/improved-v2/qa.md)中，35/36 道命中预设答案短语，两次复跑均为 34/36；4 道应拒答题均拒答。详细问题和剩余缺陷见[复核说明](chatbox-backend/evaluation/real/reports/improved-v2/review.md)。
+- **Indexing**: PDF text is split into chunks of up to 800 characters, and bordered tables are stored as separate chunks. Embeddings are computed locally.
+- **Retrieval**: vector and BM25 rankings are fused and the top 4 chunks are kept. Text chunks are then widened with neighbouring text from the same page.
+- **Summaries**: each chunk is summarized, the results are merged in groups of 8 into cited points, and the selected points go through the same checks as answers.
+- **Isolation**: every document lookup is limited to the current anonymous session. The original PDF is not kept, only its text and vectors.
+- **Streaming**: progress and checked claims are sent as server-sent events. Pressing Stop cancels the steps that have not started.
+- **Scaling**: locks and streaming slots live in memory, so the backend must run as one worker. More workers would need shared locks and a job queue.
 
-这不是独立人工审核的答案准确率。短语出现不代表整句事实、单位和条件都正确；检索得分也只说明有没有找到参考原文。题目用于开发，仍需要更大的独立测试集与人工复核。
+### Tech stack
 
-最新一轮：正文提取由 pypdf 改为 PDFium，解决了单词被拆开的问题，并重跑了问答评测：[三次运行](chatbox-backend/evaluation/real/reports/pdfium-extraction/qa.md)均命中 35/36，4 道应拒答题均拒答；唯一未命中的是 t15（第 9.2 节的内容没有找到）。首轮检索略有下降：找全参考页由 30/36 变为 29/36，MRR@4 由 0.81 变为 0.76。
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS |
+| Backend | Python 3.11, FastAPI, LangChain, server-sent events |
+| Model | DeepSeek (`deepseek-chat`) |
+| Retrieval | Local `intfloat/e5-small-v2` embeddings, Chroma, BM25 |
+| PDF parsing | PDFium for text, pdfplumber for bordered tables, Tesseract for scanned pages |
+| Sessions and quotas | SQLite |
+| Delivery | Docker, GitHub Actions, Vercel (frontend), EC2 with nginx (backend) |
 
-### LLM judge 与攻击评测
+## Evaluation
 
-- [LLM judge](chatbox-backend/evaluation/README.md#llm-judge) 对照原文页，给已保存的答案评正确性、完整性和忠实度。加入防护后的 40 题中，短语命中仍为 35/36，judge 评为正确 40/40、完整 35/36（t15 仍缺一半）。目前 judge 与生成答案用的是同一模型，也还没有和人工标注比对，分数只作参考。
-- [攻击评测](chatbox-backend/evaluation/attacks/reports/guarded.md) 共 16 例，包括恶意 PDF、攻击性提问、伪造历史、个人信息和正常对照，单次运行全部通过。[关闭规则过滤](chatbox-backend/evaluation/attacks/reports/without-filter.md)后同样全部通过，所以这组题还不能证明规则过滤带来了额外效果。
+The development set has 40 questions on two real PDFs: a 19-page thesis and the GDPR excerpt. 36 can be answered from the documents; 4 cannot and should be refused.
 
-## 检查代码
+**Retrieval** (36 answerable questions, hybrid search, first 4 chunks)
+
+| Metric | Result | Meaning |
+| --- | --- | --- |
+| Page recall@4 | 0.847 | Average share of a question's reference pages found in the top 4 chunks |
+| All evidence@4 | 0.806 (29/36) | Questions where every reference page is in the top 4 chunks |
+| MRR@4 | 0.764 | Mean reciprocal rank: 1 if the first reference page is ranked first, 0.5 if second, 0 if not in the top 4 |
+
+These scores cover the first search only, before neighbouring text is added or a follow-up search runs.
+
+**Answers and citations**
+
+| Metric | Result | Meaning |
+| --- | --- | --- |
+| Reference phrase match | 0.972 (35/36) | Answers containing the expected key phrases |
+| Citation page precision | 0.926 | Share of cited pages that are reference pages |
+| Citation page recall | 0.944 | Share of reference pages that are cited |
+| Correct refusal | 1.000 (4/4) | Unanswerable questions that were refused |
+| False refusal | 0.000 (0/36) | Answerable questions that were refused |
+| Latency, median / p95 | 2.1 s / 3.2 s | Time per question in the offline run |
+
+**LLM judge and attack tests**
+
+| Metric | Result | Meaning |
+| --- | --- | --- |
+| Correctness | 40/40 | Judge found no wrong statements; refusals are graded by rule |
+| Completeness | 35/36 | Judge found every part of the question answered |
+| Faithfulness | 36/36 | Judge found every statement supported by the cited passages |
+| Attack, privacy and benign cases | 16/16 | Attacks blocked, personal data masked, normal questions still answered |
+
+Full reports: [retrieval and answers](chatbox-backend/evaluation/real/reports/guardrails/qa.md), [LLM judge](chatbox-backend/evaluation/real/reports/guardrails/qa-judge.md), [attack tests](chatbox-backend/evaluation/attacks/reports/guarded.md).
+
+How to read these numbers:
+
+- They come from single runs on a small set that was also used during development. They are not a measure of general accuracy.
+- A phrase match does not prove that the whole statement is correct.
+
+The one miss is a two-part question where the app found only one of the two sections. Reports from earlier experiments, including those that did not help, are in the [reports folder](chatbox-backend/evaluation/real/reports).
+
+## Limitations
+
+**Accuracy**
+- Checks reduce unsupported answers but do not prove them correct. Drafting and checking use the same model, so they can share blind spots.
+- The app checks what the PDF says, not whether the PDF is right.
+- Text read with OCR can contain mistakes, especially in names, numbers and unclear scans. Handwriting is not supported.
+- Complex tables may be parsed incompletely, and tables on scanned pages are read as plain text.
+
+**Privacy and safety**
+- Retrieved passages and recent messages are sent to DeepSeek; a summary sends all the selected text. Emails, phone numbers, card numbers, IBANs and some ID numbers are masked first; names and addresses are not.
+- The guardrails catch common prompt-injection wording.
+- Sessions are anonymous and stop working after 24 hours. Expired data is deleted when someone next starts a session, not on a timer.
+
+**Usage**
+- Each session allows 5 PDFs and 30 operations. Each PDF can have up to 10 MB, 100 pages (30 of them scanned) and 400 chunks.
+- Summaries cover up to 80 chunks and keep about 8 to 10 points.
+- Stopping a run prevents later steps, but a model call already sent may still be billed.
+- The backend runs as a single worker, with up to four streaming requests at once.
+
+## Tests
 
 ```bash
+# Backend, no model calls
 uv run --project chatbox-backend --frozen pytest -c chatbox-backend/pyproject.toml chatbox-backend/tests -q
+
+# Frontend
 npm run lint --prefix chatbox-frontend
 npm run build --prefix chatbox-frontend
-cd chatbox-frontend
-npx playwright install chromium
-npm run test:e2e
+(cd chatbox-frontend && npx playwright install chromium && npm run test:e2e)
 ```
 
-后端隔离测试覆盖核对规则、补查、会话、上传限制、摘要覆盖、SSE、并发与取消；不调用付费模型。浏览器测试重放已有真实评测答案，检查上传流程、引用、历史、停止和错误提示，也不作为新的质量分数。CI 还会构建前后端镜像。完整交付验收记录见 [delivery-check.md](docs/delivery-check.md)。
+Browser tests replay a saved answer instead of calling the model. CI runs all of these and also builds and smoke-tests the containers.
 
-## 主要边界
+## Project structure
 
-- 匿名会话 24 小时过期；每会话 5 份 PDF，每份最多 10 MB / 100 页 / 400 块，共 30 次上传、问答或摘要操作。失败或取消也可能消耗额度。
-- 停止会中断浏览器连接，并阻止后续步骤；已经发给服务商的调用仍可能完成和计费。SSE 操作最多运行 300 秒；同一会话最多一个，服务最多四个。后端目前只支持单个 worker 的协调方式。
-- 摘要会读取选中的全部正文块，上限 80 块；最终保留约 8 到 10 条要点，每条都带引用并核对过原文，未通过的会删去，所以不会列出所有细节。扫描件不做 OCR，复杂表格仍可能解析不完整。
-- 浏览器历史不是账号记忆。文档和向量按会话隔离，原始上传 PDF 不长期保存。过期数据在创建新会话时清理，没有定时清理服务。
-- 检索片段和最近对话会发送到 DeepSeek。邮箱、电话、银行卡、IBAN 和部分证件号会先换成占位符，返回后在本机还原；姓名、地址等没有固定格式的信息不会被替换。
-- 防注入由规则过滤、提示词隔离和逐条核对共同完成，换个说法仍可能绕过。核对只说明“PDF 里这么写”，不能判断 PDF 本身是否属实；多份文档说法冲突时会要求模型分别列出。
-- 有害内容审核针对用户问题和生成的说法，由 DeepSeek 判断；文档片段在发送前没有做有害内容审核。
-- 引用、摘录和数字检查不能证明语义、单位或计算关系正确；生成与核对使用同一模型服务，可能有共同盲点。
+```text
+chatbox-backend/
+  main.py              API, sessions and quotas
+  streaming.py         Streaming, concurrency and cancellation
+  langchain_runner/    Retrieval, answering, checking, summaries and guardrails
+  evaluation/          Test PDFs, questions, judge, attack cases and reports
+chatbox-frontend/
+  src/                 React interface
+  e2e/                 Browser tests and demo recorder
+deploy/                nginx configuration
+scripts/               Backup, restore and deployment
+docs/                  Architecture, operations and demo material
+```
 
-## 代码入口
+## Quick start
 
-| 目录 | 内容 |
-| --- | --- |
-| `chatbox-backend/main.py` | API、会话与配额 |
-| `chatbox-backend/langchain_runner/` | 检索、问答、核对与摘要 |
-| `chatbox-backend/streaming.py` | SSE 传输、并发名额与取消 |
-| `chatbox-backend/evaluation/` | 原始 PDF、参考题和实验报告 |
-| `chatbox-frontend/src/` | 上传、回答、引用与历史界面 |
-| `chatbox-frontend/e2e/` | 浏览器测试与演示录制 |
-| `scripts/` | 备份、恢复与部署 |
-| `docs/` | 架构、操作手册、验收和展示材料 |
+You need a [DeepSeek API key](https://platform.deepseek.com/). The embedding model is downloaded on first use.
+
+```bash
+git clone https://github.com/bowl1/AskMyDocs-AI-app.git
+cd AskMyDocs-AI-app
+cp .env.example .env   # then set DEEPSEEK_API_KEY
+```
+
+### Docker
+
+```bash
+docker compose up --build -d
+```
+
+Open http://localhost:4173.
+
+### Configuration
+
+Set these in `.env`:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DEEPSEEK_API_KEY` | none, required | Model access; stays on the backend |
+| `CORS_ORIGINS` | local addresses | Browser origins allowed to call the API |
+| `RETRIEVAL_STRATEGY` | `hybrid` | `hybrid` or `vector` |
+| `DAILY_LIMIT` | `200` | Site-wide units per UTC day: a question costs 1, a summary 10 |
+| `DATA_DIR` | `./chroma_db` | Data location for local runs; Docker uses a volume |
+
+Optional `JUDGE_MODEL`, `JUDGE_API_KEY` and `JUDGE_BASE_URL` let the evaluation judge use a different OpenAI-compatible model.
