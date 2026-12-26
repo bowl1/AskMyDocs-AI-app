@@ -1,4 +1,4 @@
-// Explicitly labelled silent replay, using the existing real-PDF g01 evaluation.
+// Explicitly labelled silent replay, using the existing real-PDF g16 evaluation (reports/guardrails/qa.json).
 import { chromium } from "playwright";
 import { createServer } from "vite";
 import { readFileSync, mkdirSync, renameSync } from "node:fs";
@@ -27,7 +27,17 @@ let uploaded = false,
   slow = false;
 const frame = (kind, data) =>
   `event: ${kind}\ndata: ${JSON.stringify(data)}\n\n`;
-await page.route("**/api/**", async (route) => {
+// One event per checked claim, each with only its own quotes, as the backend sends them.
+const claims = recorded.answer.split("\n").map((text, claim) => ({
+  text,
+  sources: recorded.sources
+    .map((source) => ({
+      ...source,
+      quotes: source.quotes.filter((quote) => quote.claim === claim),
+    }))
+    .filter((source) => source.quotes.length),
+}));
+const api = async (route) => {
   const path = new URL(route.request().url()).pathname;
   if (path.endsWith("/sessions"))
     return route.fulfill({ json: { token: "demo-replay" } });
@@ -35,7 +45,7 @@ await page.route("**/api/**", async (route) => {
     return route.fulfill({
       json: {
         documents: uploaded
-          ? [{ id: "sample", name: "gdpr-rights-sample.pdf", chunks: 45 }]
+          ? [{ id: "sample", name: "gdpr-rights-sample.pdf", chunks: 44 }]
           : [],
       },
     });
@@ -47,7 +57,7 @@ await page.route("**/api/**", async (route) => {
       json: {
         id: "sample",
         name: "gdpr-rights-sample.pdf",
-        chunks: 45,
+        chunks: 44,
         duplicate: false,
       },
     });
@@ -59,13 +69,14 @@ await page.route("**/api/**", async (route) => {
         contentType: "text/event-stream",
         body:
           frame("status", { phase: "checking" }) +
-          frame("claim", { text: recorded.answer, sources: recorded.sources }) +
+          claims.map((claim) => frame("claim", claim)).join("") +
           frame("done", { reply: recorded.answer, sources: recorded.sources }),
       })
       .catch(() => {});
   }
   return route.fulfill({ status: 404 });
-});
+};
+await page.route("**/api/**", api);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function caption(text) {
   await page.evaluate((text) => {
@@ -95,7 +106,7 @@ async function caption(text) {
 try {
   await page.goto("http://127.0.0.1:5176");
   await caption(
-    "AskMyDocs — upload a PDF, ask a question, inspect its supporting passage.\nThis video replays the saved g01 answer; upload/index responses are UI fixtures.",
+    "AskMyDocs — upload a PDF, ask a question, inspect its supporting passage.\nThis video replays the saved g16 answer; upload/index responses are UI fixtures.",
   );
   await pause(12000);
   await page
@@ -120,16 +131,30 @@ try {
     .getByRole("button", { name: `Open source ${recorded.sources[0].id}` })
     .first()
     .click();
-  await page
-    .getByRole("region", { name: `Source ${recorded.sources[0].id} passage` })
-    .scrollIntoViewIfNeeded();
-  await caption(
-    "3. Open a citation to inspect the filename, PDF page and retrieved text.\nThese checks reduce unsupported answers; they do not prove every answer is correct.",
-  );
-  await page.screenshot({
-    path: resolve(output, "answer-with-source.png"),
-    fullPage: true,
+  // The README screenshot comes from a separate 2x page without the caption,
+  // restored from the same browser history.
+  const still = await browser.newContext({
+    viewport: { width: 1440, height: 860 },
+    deviceScaleFactor: 2,
+    storageState: await context.storageState(),
   });
+  const stillPage = await still.newPage();
+  await stillPage.route("**/api/**", api);
+  await stillPage.goto("http://127.0.0.1:5176");
+  await stillPage.getByText("(44 chunks)").waitFor();
+  await stillPage
+    .getByRole("button", { name: `Open source ${recorded.sources[0].id}` })
+    .first()
+    .click();
+  await stillPage.evaluate(() => document.fonts.ready);
+  await stillPage.screenshot({
+    path: resolve(output, "answer-with-source.png"),
+    animations: "disabled",
+  });
+  await still.close();
+  await caption(
+    "3. Open a citation to inspect the filename, PDF page and the highlighted supporting text.\nThese checks reduce unsupported answers; they do not prove every answer is correct.",
+  );
   await pause(22000);
   await page.reload();
   await caption(
@@ -147,7 +172,7 @@ try {
   );
   await pause(14000);
   await caption(
-    "The latest saved run matched expected phrases for 35/36 answerable questions; repeats reached 34/36.\nThis small development set is not independently reviewed answer accuracy. See the evaluation reports.",
+    "The latest saved run matched expected phrases for 35/36 answerable questions and refused 4/4 unanswerable ones.\nThis small development set is not independently reviewed answer accuracy. See the evaluation reports.",
   );
   await pause(12000);
 } finally {
